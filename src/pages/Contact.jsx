@@ -241,9 +241,9 @@ export default function Contact() {
               <TextReveal className="mb-300 text-3xl md:text-5xl lg:text-display-stat"
                 text="contact@daviselen.com"
               />
-              <TextReveal className="text-3xl md:text-5xl lg:text-display-stat"
+              {/* <TextReveal className="text-3xl md:text-5xl lg:text-display-stat"
                 text="213-688-7000"
-              />
+              /> */}
             </div>
           </div>
         </div>
