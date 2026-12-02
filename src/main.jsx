@@ -1,6 +1,5 @@
 import React, { lazy, Suspense, useEffect } from "react";
 import ReactDOM from "react-dom/client";
-import { PostHogErrorBoundary, PostHogProvider } from "posthog-js/react";
 import {
   createBrowserRouter,
   RouterProvider,
@@ -15,7 +14,10 @@ import {
   registerRouter,
 } from "./lib/chunkRecovery.js";
 import "./lib/restoreScroll.js";
-import posthog, { isPostHogConfigured } from "./lib/posthog.js";
+import posthog, {
+  initPostHogWhenIdle,
+  isPostHogConfigured,
+} from "./lib/posthog.js";
 import { holdSite, releaseSite, skipPreloader } from "./lib/siteReady.js";
 import HomePage from "./pages/HomePage";
 import NotFound from "./pages/NotFound";
@@ -56,6 +58,21 @@ function RootErrorBoundary() {
   }, [error]);
 
   return <ErrorPage />;
+}
+
+// Replaces posthog-js/react's PostHogErrorBoundary, which would pull the whole
+// SDK into the entry bundle. Reports through the lazy facade in lib/posthog.js.
+class AppErrorBoundary extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error) {
+    if (isPostHogConfigured) posthog.captureException(error);
+  }
+  render() {
+    return this.state.failed ? <ErrorPage /> : this.props.children;
+  }
 }
 
 // Pair with $pageview: pageviews without app_mounted are failed boots.
@@ -181,11 +198,11 @@ else holdSite();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <PostHogProvider client={posthog}>
-      <PostHogErrorBoundary fallback={<ErrorPage />}>
-        <RouterProvider router={router} />
-        <AppMounted />
-      </PostHogErrorBoundary>
-    </PostHogProvider>
+    <AppErrorBoundary>
+      <RouterProvider router={router} />
+      <AppMounted />
+    </AppErrorBoundary>
   </React.StrictMode>,
 );
+
+initPostHogWhenIdle();

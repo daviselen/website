@@ -44,7 +44,12 @@
   <body class="bg-surface-default text-neutral-0 light:bg-neutral-0 light:text-neutral-1000">
     <div id="root"></div>
     <noscript>This site needs JavaScript to run.</noscript>
-    <script src="/boot-watchdog.js" defer></script>
+    <script
+      src="/boot-watchdog.js"
+      defer
+      data-posthog-key="%VITE_POSTHOG_KEY%"
+      data-posthog-host="%VITE_POSTHOG_HOST%"
+    ></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
