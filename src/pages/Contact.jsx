@@ -176,7 +176,7 @@ const topics = [
 // and a route into a conversation, which is the useful thing to offer someone
 // who came here and found nothing listed.
 export default function Contact() {
-  const [status, setStatus] = useState("idle"); // idle | submitting | success | error
+  const [status, setStatus] = useState("idle"); // idle | submitting | success | error | preview-unavailable
   const [locations, setLocations] = useState(locationsData);
 
   async function handleSubmit(e) {
@@ -194,14 +194,27 @@ export default function Contact() {
           topic: data.get("topic"),
         }),
       });
-      if (!res.ok) throw new Error(await res.text());
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        posthogLogger.error("contact_form_submission_failed", {
+          status: res.status,
+          code: body.code,
+        });
+        setStatus(
+          body.code === "not_configured" && body.preview
+            ? "preview-unavailable"
+            : "error",
+        );
+        return;
+      }
       if (isPostHogConfigured) {
         posthog.capture("contact_form_submitted");
       }
       posthogLogger.info("contact_form_submission_succeeded");
       setStatus("success");
     } catch {
-      posthogLogger.error("contact_form_submission_failed");
+      // Network failure: the request never got a response.
+      posthogLogger.error("contact_form_submission_failed", { status: 0 });
       setStatus("error");
     }
   }
@@ -303,6 +316,9 @@ export default function Contact() {
           )}
           {status === "error" && (
             <p className="text-fluid-sm text-error-400 light:text-error-600">Something went wrong. Try again or email us directly.</p>
+          )}
+          {status === "preview-unavailable" && (
+            <p className="text-fluid-sm text-error-400 light:text-error-600">Sending is switched off on preview deployments (no email key is set). It works on the live site.</p>
           )}
           <Button
             form="contact"
