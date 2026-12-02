@@ -13,6 +13,50 @@ if (missingVariable && import.meta.env.DEV) {
   );
 }
 
+// Team opt-in: visiting any page with ?internal=1 once flags this browser as an
+// internal user (?internal=0 clears it). The flag lives in localStorage and is
+// stamped onto every event as the $internal_or_test_user person property, which
+// the project's "Internal / Test users" cohort and test-account filter key on.
+//
+// The parameter is stripped from the address bar immediately, so a URL copied
+// from it afterwards doesn't carry the flag along. This module is evaluated
+// before the router is created and before the SDK loads, so the router, the
+// first $pageview and PostHog's own $current_url all see the clean URL.
+const INTERNAL_PARAM = "internal";
+const INTERNAL_STORAGE_KEY = "de-internal-user";
+
+function consumeInternalParam() {
+  const url = new URL(window.location.href);
+  const value = url.searchParams.get(INTERNAL_PARAM);
+  if (value === null) return;
+
+  try {
+    if (value === "0") localStorage.removeItem(INTERNAL_STORAGE_KEY);
+    else localStorage.setItem(INTERNAL_STORAGE_KEY, "1");
+  } catch {
+    // Storage blocked (private mode, site data off): the flag just won't stick.
+  }
+
+  url.searchParams.delete(INTERNAL_PARAM);
+  // Keep history.state: React Router keeps its location key in it.
+  window.history.replaceState(
+    window.history.state,
+    "",
+    url.pathname + url.search + url.hash,
+  );
+}
+
+function readInternalFlag() {
+  try {
+    return localStorage.getItem(INTERNAL_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+consumeInternalParam();
+const isInternalUser = readInternalFlag();
+
 // posthog-js is ~340 KB raw (~108 KB gzip), about half of the entry bundle, and
 // nothing on screen depends on it. So it is not imported statically: this
 // module is a facade with the same capture/captureException/logger surface,
@@ -67,13 +111,20 @@ async function loadPostHog() {
       capture_console_errors: false,
     },
     // shortcut: drops the browser's benign ResizeObserver warning by message, revisit if real ResizeObserver errors need tracking
-    before_send: (event) =>
-      event?.event === "$exception" &&
-      JSON.stringify(event.properties?.$exception_list).includes(
-        "ResizeObserver loop completed",
+    before_send: (event) => {
+      if (
+        event?.event === "$exception" &&
+        JSON.stringify(event.properties?.$exception_list).includes(
+          "ResizeObserver loop completed",
+        )
       )
-        ? null
-        : event,
+        return null;
+      // Set here rather than after init so it rides on the very first
+      // $pageview too.
+      if (isInternalUser && event)
+        event.$set = { ...event.$set, $internal_or_test_user: true };
+      return event;
+    },
     logs: {
       serviceName: "davis-elen-website",
       environment: import.meta.env.MODE,
