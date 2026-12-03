@@ -1,5 +1,30 @@
 [
   {
+    "id": "9203176722952_10",
+    "title": "Programmatic Trader",
+    "locations": [
+      "Los Angeles, CA"
+    ],
+    "addresses": [
+      {
+        "locality": "Los Angeles",
+        "region": "CA",
+        "postalCode": "90017",
+        "country": "US"
+      }
+    ],
+    "datePosted": "2026-12-02T02:53:00",
+    "externalJobId": "576738",
+    "employmentType": "Regular Full-Time",
+    "salary": {
+      "min": 65000,
+      "max": 75000,
+      "currency": "USD",
+      "unitText": "YEAR"
+    },
+    "description": "<div><p data-pasted=\"true\">This role drives execution and improvement of programmatic media buying (CTV, Display, Rich Media) for DR and Branding clients.</p><p style=\"margin-left:0in;\" data-pasted=\"true\"><strong>Main Duties and Responsibilities</strong></p><ul type=\"disc\"><li style=\"margin-left:0in;\">Support planning, buying and optimization of programmatic media across multiple media types for a portfolio of clients</li><li style=\"margin-left:0in;\">Implement best practices for bidding, budget management, and reporting</li><li style=\"margin-left:0in;\">Support the documentation of optimizations and learnings</li><li style=\"margin-left:0in;\">Collaborate with account and product personnel on programmatic media plans</li><li style=\"margin-left:0in;\">Educate internal and external teams</li><li style=\"margin-left:0in;\">Design and implement strategies to improve performance for clients, supporting recommendations with results data&nbsp;</li><li style=\"margin-left:0in;\">Work to establish and manage existing PG, PMP, or other inventory lines with vendors</li><li style=\"margin-left:0in;\">Work with media planning teams on recommendations for buy adjustments, performance optimizations, and strategic alignment</li><li style=\"margin-left:0in;\">Work with first party and third party data providers to best target potential customers along the varied purchase funnel for each client</li><li style=\"margin-left:0in;\">Support planning and buying teams on invoice reconciliation and buy information entry into our financial system</li></ul><p style=\"margin-left:0in;\"><strong><u>Requirements</u></strong></p><ul type=\"disc\"><li style=\"margin-left:0in;\">At least 2 year of hands-on programmatic buying experience</li><li style=\"margin-left:0in;\">Proven ability to drive programmatic performance</li><li style=\"margin-left:0in;\">Proven ability to thrive in highly collaborative work environments</li><li style=\"margin-left:0in;\">Advanced user of at least one DSP (TTD and Amazon preferred)</li><li style=\"margin-left:0in;\">Knowledge of statistical concepts relevant to optimization, as well as scientific testing in live media environments</li><li style=\"margin-left:0in;\">Strong familiarity with ad operations and campaign management (e.g. tagging, ad-servers, conversion tracking and attribution, etc)</li></ul></div>"
+  },
+  {
     "id": "9203113413899_39",
     "title": "Investment Buyer",
     "locations": [
