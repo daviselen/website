@@ -425,7 +425,7 @@ export default function MastheadVideo({
     </div>
       <div
         ref={controlsRef}
-        className={`mt-100 flex justify-center gap-100 text-neutral-0 light:text-neutral-1000 sm:mt-200 md:absolute md:bottom-300 md:right-300 md:mt-0 md:text-neutral-0 md:light:text-neutral-0 ${revealed && !failed ? "" : "invisible"}`}
+        className={`mt-200 flex justify-center gap-100 text-neutral-0 light:text-neutral-1000 md:absolute md:bottom-300 md:right-300 md:mt-0 md:text-neutral-0 md:light:text-neutral-0 ${revealed && !failed ? "" : "invisible"}`}
       >
           <button
             type="button"
