@@ -81,17 +81,18 @@ export default function DeTuesdays() {
       />
 
       <section id="top">
-        {/* The masthead artwork already spells out "DE Tuesdays" in
-            display type, so no title is overlaid on it; the h1 is for
-            screen readers and the document outline. */}
-        <h1 className="sr-only">DE Tuesdays</h1>
         <MastheadImage
           src="/images/de-tuesdays/masthead.jpg"
           alt="DE Tuesdays: yummy eats, socializing, fun events, lunch and learn. Live in office, 865 S. Figueroa St, 12th floor, Los Angeles."
         />
-        <div className="px-300 lg:px-8">
+        <div className="grid grid-cols-1 gap-600 px-300 lg:grid-cols-12 lg:gap-800 lg:gap-x-8 lg:px-8">
+          <HeadingReveal
+            as="h1"
+            text="DE Tuesdays"
+            className="font-display text-fluid-2xl uppercase leading-none md:text-8xl lg:col-span-6 xl:text-display-h2"
+          />
           <TextReveal
-            className="max-w-prose text-fluid-sm md:text-xl lg:max-w-4xl lg:text-pre-title"
+            className="text-fluid-sm md:text-xl lg:col-span-5 lg:col-start-8 lg:self-start lg:text-pre-title"
             text={INTRO}
           />
         </div>
