@@ -75,20 +75,27 @@ typography:
 rounded:
   md: 8px
 spacing:
+  25: 2px
+  50: 4px
   100: 8px
   200: 16px
   300: 24px
   400: 32px
+  500: 40px
   600: 48px
   700: 56px
   800: 64px
   1000: 80px
+  1200: 96px
+  1400: 112px
   1600: 128px
+  1700: 136px
   1800: 144px
   2000: 160px
   2300: 184px
   2400: 192px
   3000: 240px
+  3200: 256px
 components:
   button-primary:
     backgroundColor: "{colors.surface-primary-default}"

@@ -168,7 +168,9 @@ export default {
       borderRadius: {
         md: "8px", // Border/Radius/md — every card/image corner on the page
       },
-      // Not a Figma token: the Contact masthead video's frame ratio (1756×720).
+      // Not a Figma token: the frame shared by the Contact and Dice masthead videos.
+      // The Contact clip is 1756×720 and the Dice clip 1792×720, so the 1853×747
+      // ratio below crops them slightly (`object-cover`).
       aspectRatio: {
         "contact-masthead": "1853 / 747",
         // Not a Figma token: the News story hero frame (1792 x 720), so the
