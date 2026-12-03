@@ -11,7 +11,7 @@
   "version": "5.1.2-alpha",
   "type": "module",
   "scripts": {
-    "images": "node scripts/generate-image-formats.mjs",
+    "images": "node scripts/generate-image-formats.mjs && node scripts/generate-og-images.mjs",
     "encode:video": "osascript -l JavaScript scripts/encode-video.jxa",
     "vimeo:links": "node scripts/vimeo-file-links.mjs",
     "jobs": "node scripts/fetch-job-openings.mjs && pwa-assets-generator",
@@ -19,7 +19,7 @@
     "predev": "npm run images",
     "dev": "vite",
     "prebuild": "npm run images && npm run jobs && node scripts/generate-sitemap.mjs",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender-meta.mjs",
     "preview": "vite preview",
     "test:smoke": "playwright test -c playwright.smoke.config.js",
     "test:visual": "playwright test",

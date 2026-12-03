@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useOverlay } from "../design-system/components/Overlay.jsx";
 import PageHead, { creativeWorkLd } from "../components/PageHead.jsx";
+import { pageSeo } from "../data/seo.js";
 import HeadingReveal from "../design-system/components/HeadingReveal.jsx";
 import Card from "../design-system/components/Card.jsx";
 import Channel from "../design-system/components/Channel.jsx";
@@ -14,9 +15,7 @@ import CTABanner from "../sections/CTABanner.jsx";
 import MoreWork from "../sections/MoreWork.jsx";
 
 const PATH = "/work/dice-branding";
-const TITLE = "Dice: We Speak Tech | Davis Elen";
-const DESCRIPTION =
-  "Davis Elen rebuilt the Dice.com brand from the ground up, covering messaging, visual identity and advertising around one ownable truth: Where tech connects.";
+const { title: TITLE, description: DESCRIPTION, image: SHARE_IMAGE } = pageSeo(PATH);
 const YOUTUBE_VIDEO = {
   embed: "https://www.youtube.com/embed/rwSqk-ITESA?autoplay=1&rel=0",
   title: "7 Reasons I Love Being a Software Engineer",
@@ -41,7 +40,6 @@ const INSTAGRAM_VIDEOS = [
   embed: `https://player.vimeo.com/video/${v.id}?autoplay=1&dnt=1`,
 }));
 
-const SHARE_IMAGE = "/images/work-dice-masthead.jpg";
 
 const JSON_LD = creativeWorkLd({
   name: "Dice: We Speak Tech",

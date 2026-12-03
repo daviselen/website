@@ -21,6 +21,8 @@ import posthog, {
 import { holdSite, releaseSite, skipPreloader } from "./lib/siteReady.js";
 import HomePage from "./pages/HomePage";
 import NotFound from "./pages/NotFound";
+import PageHead from "./components/PageHead";
+import { pageSeo } from "./data/seo.js";
 
 const RetailMap = lazy(() => import("./pages/RetailMap"));
 // Route-split: pulls in @contentful/rich-text-react-renderer and every
@@ -105,6 +107,8 @@ const router = createBrowserRouter([
           {
             path: "/about/retail-presence-map",
             element: (
+              <>
+              <PageHead {...pageSeo("/about/retail-presence-map")} />
               <Suspense
                 fallback={
                   <div
@@ -117,6 +121,7 @@ const router = createBrowserRouter([
               >
                 <RetailMap />
               </Suspense>
+              </>
             ),
           },
           {
@@ -203,6 +208,11 @@ if (import.meta.env.VITE_IMAGE_DERIVATIVES === true) {
 // has no preloader, so nothing is held.
 if (skipPreloader) releaseSite();
 else holdSite();
+
+// Static head tags written for scrapers (index.html, scripts/prerender-meta.mjs).
+// React is about to render the real ones through <PageHead>; leaving these
+// would put a second <title> ahead of it in the document.
+document.head.querySelectorAll("[data-prerender]").forEach((node) => node.remove());
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

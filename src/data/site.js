@@ -14,6 +14,16 @@ export const ORGANIZATION = {
   url: SITE_URL,
 };
 
+// The agency's social profiles: shown in the footer, listed as `sameAs` in the
+// home page's structured data.
+export const SOCIAL_LINKS = [
+  { label: "Instagram", href: "https://www.instagram.com/daviselen" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/daviselen" },
+  { label: "YouTube", href: "https://www.youtube.com/@daviselenadvertising" },
+  { label: "Facebook", href: "https://www.facebook.com/daviselen" },
+  { label: "X (Twitter)", href: "https://x.com/daviselen" },
+];
+
 export const CONTACT_EMAIL = "contact@daviselen.com";
 
 // One main line, written the three ways it is shown or linked.

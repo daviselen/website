@@ -12,6 +12,8 @@ import FromInsideOut from "../sections/FromInsideOut.jsx";
 import NewsAwards from "../sections/NewsAwards.jsx";
 import CTABanner from "../sections/CTABanner.jsx";
 import { ORG_NAME, SITE_URL } from "../data/site.js";
+import PageHead from "../components/PageHead.jsx";
+import { pageSeo } from "../data/seo.js";
 
 // Everything below the masthead, in page order. On the first page load these
 // mount one per idle callback instead of in the same render as the masthead:
@@ -93,6 +95,7 @@ export default function HomePage() {
     >
       <meta itemProp="name" content={ORG_NAME} />
       <meta itemProp="url" content={SITE_URL} />
+      <PageHead {...pageSeo("/")} />
 
       <Masthead />
       {/* Index keys are stable here: the list only ever grows at the end. */}

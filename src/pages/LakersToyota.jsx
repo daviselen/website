@@ -1,4 +1,5 @@
 import PageHead, { creativeWorkLd } from "../components/PageHead.jsx";
+import { pageSeo } from "../data/seo.js";
 import HeadingReveal from "../design-system/components/HeadingReveal.jsx";
 import Channel from "../design-system/components/Channel.jsx";
 import MastheadImage from "../design-system/components/MastheadImage.jsx";
@@ -10,10 +11,7 @@ import CTABanner from "../sections/CTABanner.jsx";
 import MoreWork from "../sections/MoreWork.jsx";
 
 const PATH = "/work/lakers-and-toyota-legendary-partners";
-const TITLE = "Lakers & Toyota: Legendary Partners Since 1976 | Davis Elen";
-const DESCRIPTION =
-  "Davis Elen marks 50 years of the Lakers and Toyota partnership across broadcast, experiential, out-of-home and digital.";
-const SHARE_IMAGE = "/images/work-legendary-partners-masthead.jpg";
+const { title: TITLE, description: DESCRIPTION, image: SHARE_IMAGE } = pageSeo(PATH);
 
 const MOXY_VIDEO = {
   embed: "https://player.vimeo.com/video/1239670640?autoplay=1",

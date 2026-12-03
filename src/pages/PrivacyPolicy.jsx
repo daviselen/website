@@ -1,5 +1,7 @@
 import HeadingReveal from "../design-system/components/HeadingReveal";
 import { PRIVACY_BLOCKS, PRIVACY_LAST_UPDATED } from "../data/privacyPolicy.js";
+import PageHead from "../components/PageHead.jsx";
+import { pageSeo } from "../data/seo.js";
 
 // The copy carries full URLs (opt-out platforms, Google, Mailchimp); keep them
 // clickable. The trailing lookahead keeps sentence punctuation out of the link.
@@ -61,6 +63,7 @@ function Block({ block }) {
 export default function PrivacyPolicy() {
   return (
     <main className="flex min-h-screen flex-col gap-0 bg-surface-default light:bg-neutral-0 pb-1800 font-narrow font-light text-neutral-0 light:text-neutral-1000">
+      <PageHead {...pageSeo("/privacy-policy")} />
       <header className="flex flex-col gap-400 px-300 lg:px-8">
         <HeadingReveal
           as="h1"

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import PageHead, { creativeWorkLd } from "../components/PageHead.jsx";
+import { caseStudySeo } from "../data/seo.js";
 import Button from "../design-system/components/Button.jsx";
 import HeadingReveal from "../design-system/components/HeadingReveal.jsx";
 import MastheadImage from "../design-system/components/MastheadImage.jsx";
@@ -39,13 +40,12 @@ function CaseStudyView({ slug }) {
   if (!study) return <NotFound />;
 
   const { campaign, client, headline, copy, vimeoId, link, mastheadAspect = "aspect-video" } = study;
-  const title = `${campaign}: ${client} | Davis Elen`;
-  const path = `/work/${slug}`;
+  const { title, description, path, image } = caseStudySeo(slug);
   const jsonLd = creativeWorkLd({
     name: `${campaign}: ${client}`,
     description: copy,
     path,
-    image: PLACEHOLDER_IMAGE,
+    image,
     about: { "@type": "Brand", name: client },
   });
 
@@ -56,9 +56,9 @@ function CaseStudyView({ slug }) {
       className="flex min-h-screen flex-col gap-0 bg-surface-default pb-1000 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000 lg:pb-1800 xl:pb-3000">
       <PageHead
         title={title}
-        description={copy}
+        description={description}
         path={path}
-        image={PLACEHOLDER_IMAGE}
+        image={image}
         type="article"
         jsonLd={jsonLd}
       />

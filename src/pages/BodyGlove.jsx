@@ -1,4 +1,5 @@
 import PageHead, { creativeWorkLd } from "../components/PageHead.jsx";
+import { pageSeo } from "../data/seo.js";
 import HeadingReveal from "../design-system/components/HeadingReveal.jsx";
 import Channel from "../design-system/components/Channel.jsx";
 import MastheadImage from "../design-system/components/MastheadImage.jsx";
@@ -13,10 +14,7 @@ import MoreWork from "../sections/MoreWork.jsx";
 const { headline, copy } = caseStudies["super-snorkel-tours"];
 
 const PATH = "/work/super-snorkel-tours";
-const TITLE = "Super Snorkel Tours: Body Glove Cruises | Davis Elen";
-const DESCRIPTION =
-  "Davis Elen turned Hawaii visitors into Body Glove Cruises adventurers with a Kona airport takeover and an online campaign that delivered a 4.2x return on ad spend.";
-const SHARE_IMAGE = "/images/work-bgc-masthead.jpg";
+const { title: TITLE, description: DESCRIPTION, image: SHARE_IMAGE } = pageSeo(PATH);
 
 const JSON_LD = creativeWorkLd({
   name: "Super Snorkel Tours: Body Glove Cruises",

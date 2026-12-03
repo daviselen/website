@@ -1,6 +1,8 @@
 {
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "redirects": [
+    { "source": "/work", "destination": "/", "permanent": true },
+    { "source": "/work/", "destination": "/", "permanent": true },
     { "source": "/about-leadership", "destination": "/about", "permanent": true },
     { "source": "/about-leadership/", "destination": "/about", "permanent": true },
     { "source": "/davis-elen-advertising-retail-presence-map", "destination": "/about/retail-presence-map", "permanent": true },

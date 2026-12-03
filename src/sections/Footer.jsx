@@ -20,7 +20,7 @@
 import { useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import useMediaQuery from "../lib/useMediaQuery.js";
-import { CONTACT_EMAIL, PHONE } from "../data/site.js";
+import { CONTACT_EMAIL, PHONE, SOCIAL_LINKS as social } from "../data/site.js";
 import DeLogo from "../design-system/components/DeLogo.jsx";
 import ThemeToggle from "../design-system/components/ThemeToggle.jsx";
 import MotionToggle from "../design-system/components/MotionToggle.jsx";
@@ -57,13 +57,6 @@ const footerNav = [
 // link-social (18/18) from md.
 const navLinkClass =
   "relative font-narrow text-base leading-none after:absolute after:-inset-y-2 after:inset-x-0 md:text-link-social font-light uppercase hover:text-primary-300 light:hover:text-primary-800";
-const social = [
-  { label: "Instagram", href: "https://www.instagram.com/daviselen" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/daviselen" },
-  { label: "YouTube", href: "https://www.youtube.com/@daviselenadvertising" },
-  { label: "Facebook", href: "https://www.facebook.com/daviselen" },
-  { label: "X (Twitter)", href: "https://x.com/daviselen" },
-];
 
 // motion's `custom={index}` fed a variant FUNCTION, which returned a
 // per-element delay. GSAP has no custom-prop mechanism, so the index comes

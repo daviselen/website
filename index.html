@@ -9,7 +9,18 @@
          don't flash dark. External, not inline: the CSP's script-src 'self'
          blocks inline scripts. ThemeToggle.jsx owns the value after that. -->
     <script src="/theme-init.js"></script>
-    <!-- Default title; per-page components override via React 19 hoisting. -->
+    <!-- Head tags for link scrapers and crawlers that don't run JavaScript.
+         scripts/prerender-meta.mjs replaces this block with each page's own
+         tags in dist; the values here are only what a dev server or an
+         unlisted URL serves. src/main.jsx removes every [data-prerender]
+         element before React renders, and <PageHead> takes over. -->
+    <!-- seo:start -->
+    <title data-prerender>Davis Elen Advertising | Independent Ad Agency, Los Angeles</title>
+    <meta data-prerender name="description" content="Davis Elen is an independent advertising agency, in business since 1948. Creative and media working as one for Toyota, McDonald’s and Best Buy." />
+    <meta data-prerender property="og:title" content="Davis Elen Advertising" />
+    <meta data-prerender property="og:image" content="https://daviselen.com/og/masthead.jpg" />
+    <meta data-prerender name="twitter:card" content="summary_large_image" />
+    <!-- seo:end -->
     <!-- Preload only the two most-used cuts: Knockout Featherwt is the
          Masthead's 360px above-the-fold headline (the first real content
          paint), and Ringside Light is the site-wide default body weight

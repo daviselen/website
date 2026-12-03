@@ -11,10 +11,11 @@ import StyledCombobox from "../design-system/components/Combobox.jsx";
 import StyledTextarea from "../design-system/components/Textarea.jsx";
 import LocationRow from "../design-system/components/LocationRow.jsx";
 import JsonLd from "../components/JsonLd.jsx";
-import { absoluteUrl } from "../components/PageHead.jsx";
+import PageHead, { absoluteUrl } from "../components/PageHead.jsx";
 import { CONTACT_EMAIL, CONTACT_TOPICS, OFFICE_COORDINATES, PHONE } from "../data/site.js";
 import posthog, { isPostHogConfigured } from "../lib/posthog.js";
 import posthogLogger from "../lib/posthog-logs.js";
+import { pageSeo } from "../data/seo.js";
 
 const offices = [
   {
@@ -225,6 +226,7 @@ export default function Contact() {
     <main
       className="flex min-h-screen flex-col gap-0 bg-surface-default light:bg-neutral-0 pb-1800 font-narrow font-light text-neutral-0 light:text-neutral-1000"
     >
+      <PageHead {...pageSeo("/contact")} />
       <JsonLd data={jsonLd} />
       <section id="top">
         <MastheadClip

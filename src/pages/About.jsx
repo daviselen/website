@@ -12,6 +12,8 @@ import { holdForMedia } from "../lib/siteReady.js";
 import useMediaQuery from "../lib/useMediaQuery.js";
 import { ORG_NAME, SITE_URL } from "../data/site.js";
 import { useVideoFailsafe } from "../lib/useVideoFailsafe.js";
+import PageHead from "../components/PageHead.jsx";
+import { pageSeo } from "../data/seo.js";
 
 // Hosted on Vimeo rather than self-served from /public/videos, so the overlay
 // gets its `embed` payload (an iframe player URL) instead of `src`. The
@@ -505,6 +507,7 @@ export default function About() {
     >
       <meta itemProp="name" content={ORG_NAME} />
       <meta itemProp="url" content={SITE_URL} />
+      <PageHead {...pageSeo("/about")} />
       
       <section id="top">
         <MastheadImage src="/images/about-masthead.jpg" alt="About Davis Elen Advertising" title={`Inside \nthe Box`} />

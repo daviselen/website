@@ -1,7 +1,10 @@
 // Document head for a page: title, description, canonical, Open Graph, Twitter
 // card and, optionally, JSON-LD. React 19 hoists <title>/<meta>/<link> into
 // <head> wherever they render, so pages drop this in at the top of their <main>.
+// The tag list lives in lib/headTags.js, shared with the build-time prerender.
+import { createElement } from "react";
 import JsonLd from "./JsonLd.jsx";
+import { headTags } from "../lib/headTags.js";
 import { ORGANIZATION, SITE_URL } from "../data/site.js";
 
 export const absoluteUrl = (path) => `${SITE_URL}${path}`;
@@ -22,7 +25,8 @@ export function creativeWorkLd({ name, description, path, image, about }) {
 }
 
 // `path` and `image` are site-relative; both are made absolute here because
-// canonical and og:* URLs must be.
+// canonical and og:* URLs must be. Most pages spread their entry from
+// data/seo.js: <PageHead {...pageSeo("/about")} />.
 export default function PageHead({
   title,
   description,
@@ -31,19 +35,18 @@ export default function PageHead({
   type = "website",
   jsonLd,
 }) {
-  const url = absoluteUrl(path);
-  const imageUrl = absoluteUrl(image);
+  const tags = headTags({
+    title,
+    description,
+    url: absoluteUrl(path),
+    imageUrl: absoluteUrl(image),
+    type,
+  });
   return (
     <>
-      <title>{title}</title>
-      <meta name="description" content={description} />
-      <link rel="canonical" href={url} />
-      <meta property="og:type" content={type} />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:url" content={url} />
-      <meta property="og:image" content={imageUrl} />
-      <meta name="twitter:card" content="summary_large_image" />
+      {tags.map(({ tag, text, ...attrs }) =>
+        createElement(tag, { key: attrs.name ?? attrs.property ?? attrs.rel ?? tag, ...attrs }, text),
+      )}
       {jsonLd && <JsonLd data={jsonLd} />}
     </>
   );

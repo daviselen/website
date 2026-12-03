@@ -1,4 +1,5 @@
 import PageHead from "../components/PageHead";
+import { pageSeo } from "../data/seo.js";
 import MastheadImage from "../design-system/components/MastheadImage";
 import TextReveal from "../design-system/components/TextReveal";
 import HeadingReveal from "../design-system/components/HeadingReveal";
@@ -7,10 +8,7 @@ import { useOverlay } from "../design-system/components/Overlay";
 import { DE_TUESDAYS_POSTERS } from "../data/deTuesdays.js";
 
 const PATH = "/de-tuesdays";
-const TITLE = "DE Tuesdays | Davis Elen";
-const DESCRIPTION =
-  "DE Tuesdays is Davis Elen’s monthly agency-wide get-together: guest speakers, lunch and a break to mingle with colleagues. Browse the posters.";
-const SHARE_IMAGE = "/images/de-tuesdays/masthead.jpg";
+const { title: TITLE, description: DESCRIPTION, image: SHARE_IMAGE } = pageSeo(PATH);
 
 const INTRO =
   "What does a horror film screenwriter and a media maven have in common? Both have been featured speakers at “DE Tuesdays,” a monthly agency-wide get together where the only rule is there are no rules. It’s just a fun opportunity to maybe learn a thing or two about a discipline entirely different from our own. It’s also a welcome chance to take a break and mix and mingle with fellow co-workers we may not see on a daily basis.";
