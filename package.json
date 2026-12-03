@@ -18,7 +18,7 @@
     "migrate:wordpress": "node scripts/wp-to-contentful.js",
     "predev": "npm run images",
     "dev": "vite",
-    "prebuild": "npm run images && npm run jobs",
+    "prebuild": "npm run images && npm run jobs && node scripts/generate-sitemap.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test:smoke": "playwright test -c playwright.smoke.config.js",
