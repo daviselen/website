@@ -100,11 +100,6 @@ export default function DeTuesdays() {
         id="posters"
         className="mt-1000 flex flex-col gap-600 px-300 md:mt-3000 lg:gap-1000 lg:px-8"
       >
-        <HeadingReveal
-          as="h2"
-          text="Past events"
-          className="font-display text-fluid-2xl uppercase leading-none md:text-7xl lg:text-display-h3"
-        />
         <ul className="grid grid-cols-2 gap-x-300 gap-y-600 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-400 lg:gap-y-800">
           {DE_TUESDAYS_POSTERS.map((poster) => (
             <Poster key={poster.src} poster={poster} onOpen={openPoster} />
