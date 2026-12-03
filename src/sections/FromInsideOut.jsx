@@ -60,6 +60,7 @@ const pr = {
   body: "Earned coverage, events, partnerships and the occasional stunt. If it gets people talking without a media buy behind it, we're interested.",
   src: "/images/socialpr-public-relations.jpg",
   alt: "Public relations event photo",
+  to: "/work/public-relations",
 };
 const culture = {
   heading: "DE Culture",
