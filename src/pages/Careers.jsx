@@ -15,9 +15,9 @@ import { pageSeo } from "../data/seo.js";
 // three copy-pasted JSX blocks before rather than three genuinely different
 // rows.
 const ALWAYS_LOOKING_JOBS = [
-  { href: "/contact?position=copywriter", title: "Copywriter" },
-  { href: "/contact?position=art_director", title: "Art Director" },
-  { href: "/contact?position=production_designer", title: "Production Designer" },
+  { href: "mailto:careers@daviselen.com", title: "Copywriter" },
+  { href: "mailto:careers@daviselen.com", title: "Art Director" },
+  { href: "mailto:careers@daviselen.com", title: "Production Designer" },
 ];
 
 const benefits = [
@@ -74,7 +74,7 @@ export default function Careers() {
         <ul className="flex flex-col">
           {ALWAYS_LOOKING_JOBS.map((job) => (
             <JobRow
-              key={job.href}
+              key={job.title}
               href={job.href}
             >
               <JobPositionField value={job.title} />
