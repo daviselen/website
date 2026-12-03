@@ -10,10 +10,13 @@ import StyledLabel from "../design-system/components/Label.jsx";
 import StyledCombobox from "../design-system/components/Combobox.jsx";
 import StyledTextarea from "../design-system/components/Textarea.jsx";
 import LocationRow from "../design-system/components/LocationRow.jsx";
+import JsonLd from "../components/JsonLd.jsx";
+import { absoluteUrl } from "../components/PageHead.jsx";
+import { CONTACT_EMAIL, CONTACT_TOPICS, OFFICE_COORDINATES, PHONE } from "../data/site.js";
 import posthog, { isPostHogConfigured } from "../lib/posthog.js";
 import posthogLogger from "../lib/posthog-logs.js";
 
-const locationsData = [
+const offices = [
   {
     id: 1,
     name: "Los Angeles",
@@ -28,9 +31,7 @@ const locationsData = [
     addressLocality: "Los Angeles",
     addressRegion: "CA",
     postalCode: "90017",
-    latitude: 34.04677624710386,
-    longitude: -118.262972794232,
-    phone: "(213) 688-7000",
+    phone: PHONE.display,
     mapUrl: "https://maps.google.com/?q=865+S.+Figueroa+St.+Suite+1200+Los+Angeles+CA+90017",
     image: "/images/contact-location-los-angeles.jpg",
   },
@@ -48,9 +49,7 @@ const locationsData = [
     addressLocality: "Carlsbad",
     addressRegion: "CA",
     postalCode: "92009",
-    latitude: 33.082276406297,
-    longitude: -117.26650509742225,
-    phone: "(213) 688-7000",
+    phone: PHONE.display,
     mapUrl: "https://maps.google.com/?q=7750+El+Camino+Real+Suite+2F+Carlsbad+CA+92009",
     image: "/images/contact-location-san-diego.jpg",
   },
@@ -68,9 +67,7 @@ const locationsData = [
     addressLocality: "Seattle",
     addressRegion: "WA",
     postalCode: "98121",
-    latitude: 47.614824486545736,
-    longitude: -122.33964785782985,
-    phone: "(213) 688-7000",
+    phone: PHONE.display,
     mapUrl: "https://maps.google.com/?q=2033+6th+Ave.+Suite+600+Seattle+WA+98121",
     image: "/images/contact-location-seattle.jpg",
   },
@@ -88,9 +85,7 @@ const locationsData = [
     addressLocality: "Denver",
     addressRegion: "CO",
     postalCode: "80202",
-    latitude: 39.74772132744277,
-    longitude: -104.98947169919487,
-    phone: "(213) 688-7000",
+    phone: PHONE.display,
     mapUrl: "https://maps.google.com/?q=1801+California+St.+%232400+Denver+CO+80202",
     image: "/images/contact-location-denver.jpg",
   },
@@ -108,9 +103,7 @@ const locationsData = [
     addressLocality: "Arlington",
     addressRegion: "VA",
     postalCode: "22203",
-    latitude: 38.88047980986965,
-    longitude: -77.11097442994593,
-    phone: "(213) 688-7000",
+    phone: PHONE.display,
     mapUrl: "https://maps.google.com/?q=4201+Wilson+Blvd.+Floor+3+Arlington+VA+22203",
     image: "/images/contact-location-arlington.png",
   },
@@ -128,23 +121,27 @@ const locationsData = [
     addressLocality: "Kansas City",
     addressRegion: "MO",
     postalCode: "64112",
-    latitude: 39.041445408733466,
-    longitude: -94.5923468712363,
-    phone: "(213) 688-7000",
+    phone: PHONE.display,
     mapUrl: "https://maps.google.com/?q=420+Nichols+Rd.+Kansas+City+MO+64112",
     image: "/images/contact-location-kansas-city.jpg",
   },
 ];
 
+const coordinates = new Map(OFFICE_COORDINATES.map((c) => [c.id, c]));
+const locationsData = offices.map((office) => ({
+  ...office,
+  ...coordinates.get(office.id),
+}));
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": locationsData.map((loc) => ({
     "@type": "AdvertisingAgency",
-    "@id": `https://www.daviselen.com/contact#location-${loc.id}`,
+    "@id": absoluteUrl(`/contact#location-${loc.id}`),
     name: `Davis Elen — ${loc.name}`,
-    url: "https://www.daviselen.com/contact",
-    telephone: "+1-213-688-7000",
-    email: "contact@daviselen.com",
+    url: absoluteUrl("/contact"),
+    telephone: PHONE.e164,
+    email: CONTACT_EMAIL,
     address: {
       "@type": "PostalAddress",
       streetAddress: loc.streetAddress,
@@ -162,13 +159,8 @@ const jsonLd = {
 };
 
 const topics = [
-  { id: 0, name: '' },
-  { id: 1, name: 'New Business Inquiry' },
-  { id: 2, name: 'Public Relations' },
-  { id: 3, name: 'Media Planning & Buying' },
-  { id: 4, name: 'Media Billing' },
-  { id: 5, name: 'Social Media & UGC' },
-  { id: 6, name: 'Careers' },
+  { id: 0, name: "" },
+  ...CONTACT_TOPICS.map((name, i) => ({ id: i + 1, name })),
 ]
 
 // CTABanner stays on the page even when there are no openings, so the empty
@@ -233,9 +225,7 @@ export default function Contact() {
     <main
       className="flex min-h-screen flex-col gap-0 bg-surface-default light:bg-neutral-0 pb-1800 font-narrow font-light text-neutral-0 light:text-neutral-1000"
     >
-      <script type="application/ld+json">
-        {JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
-      </script>
+      <JsonLd data={jsonLd} />
       <section id="top">
         <MastheadClip
           webm="/videos/contact_masthead_video.webm"
@@ -252,7 +242,7 @@ export default function Contact() {
             />
             <div className="lg:col-span-6 lg:col-start-7 lg:pr-600">
               <TextReveal className="mb-300 text-3xl md:text-5xl lg:text-display-stat"
-                text="contact@daviselen.com"
+                text={CONTACT_EMAIL}
               />
               {/* <TextReveal className="text-3xl md:text-5xl lg:text-display-stat"
                 text="213-688-7000"

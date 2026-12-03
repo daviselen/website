@@ -11,6 +11,7 @@ import HumanAI from "../sections/HumanAI.jsx";
 import FromInsideOut from "../sections/FromInsideOut.jsx";
 import NewsAwards from "../sections/NewsAwards.jsx";
 import CTABanner from "../sections/CTABanner.jsx";
+import { ORG_NAME, SITE_URL } from "../data/site.js";
 
 // Everything below the masthead, in page order. On the first page load these
 // mount one per idle callback instead of in the same render as the masthead:
@@ -90,8 +91,8 @@ export default function HomePage() {
       itemScope
       itemType="https://schema.org/Organization"
     >
-      <meta itemProp="name" content="Davis Elen Advertising" />
-      <meta itemProp="url" content="https://daviselen.com" />
+      <meta itemProp="name" content={ORG_NAME} />
+      <meta itemProp="url" content={SITE_URL} />
 
       <Masthead />
       {/* Index keys are stable here: the list only ever grows at the end. */}

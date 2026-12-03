@@ -1,14 +1,6 @@
 import { geolocation } from "@vercel/functions";
 import { captureServerException } from "./posthog.js";
-
-const locationsData = [
-  { id: 1, latitude: 34.04677624710386, longitude: -118.262972794232 },
-  { id: 2, latitude: 33.082276406297, longitude: -117.26650509742225 },
-  { id: 3, latitude: 47.614824486545736, longitude: -122.33964785782985 },
-  { id: 4, latitude: 39.74772132744277, longitude: -104.98947169919487 },
-  { id: 5, latitude: 38.88047980986965, longitude: -77.11097442994593 },
-  { id: 6, latitude: 39.041445408733466, longitude: -94.5923468712363 },
-];
+import { OFFICE_COORDINATES } from "../src/data/site.js";
 
 function haversineMiles(lat1, lon1, lat2, lon2) {
   const R = 3958.8;
@@ -26,13 +18,13 @@ async function handleLocations(request) {
   const { latitude, longitude } = geolocation(request);
 
   if (!latitude || !longitude) {
-    return Response.json({ ids: locationsData.map((l) => l.id) });
+    return Response.json({ ids: OFFICE_COORDINATES.map((l) => l.id) });
   }
 
   const userLat = parseFloat(latitude);
   const userLng = parseFloat(longitude);
 
-  const ids = [...locationsData]
+  const ids = [...OFFICE_COORDINATES]
     .sort(
       (a, b) =>
         haversineMiles(userLat, userLng, a.latitude, a.longitude) -

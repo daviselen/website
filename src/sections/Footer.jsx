@@ -20,6 +20,7 @@
 import { useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import useMediaQuery from "../lib/useMediaQuery.js";
+import { CONTACT_EMAIL, PHONE } from "../data/site.js";
 import DeLogo from "../design-system/components/DeLogo.jsx";
 import ThemeToggle from "../design-system/components/ThemeToggle.jsx";
 import MotionToggle from "../design-system/components/MotionToggle.jsx";
@@ -241,18 +242,18 @@ export default function Footer() {
           >
             <div className="flex flex-col gap-4 font-narrow text-fluid-md font-light uppercase md:text-2xl md:leading-8 lg:gap-6 py-[0.075em]">
               <a
-                href="mailto:contact@daviselen.com"
+                href={`mailto:${CONTACT_EMAIL}`}
                 itemProp="email"
                 className="relative after:absolute after:-inset-y-1 after:inset-x-0 hover:text-primary-300 light:hover:text-primary-800 transition-colors duration-300"
               >
-                contact@daviselen.com
+                {CONTACT_EMAIL}
               </a>
               <a
-                href="tel:2136887000"
+                href={`tel:${PHONE.tel}`}
                 itemProp="telephone"
                 className="relative after:absolute after:-inset-y-1 after:inset-x-0 hover:text-primary-300 light:hover:text-primary-800 transition-colors duration-300"
               >
-                213.688.7000
+                {PHONE.dotted}
               </a>
             </div>
           </div>

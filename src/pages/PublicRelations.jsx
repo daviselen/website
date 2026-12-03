@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import PageHead, { SITE_URL, absoluteUrl } from "../components/PageHead.jsx";
+import PageHead, { absoluteUrl } from "../components/PageHead.jsx";
+import { ORGANIZATION } from "../data/site.js";
 import { useStaggerReveal } from "../design-system/animation.js";
 import MastheadImage from "../design-system/components/MastheadImage";
 import SplitIntro from "../design-system/components/SplitIntro";
@@ -40,11 +41,7 @@ const JSON_LD = {
   description: DESCRIPTION,
   url: absoluteUrl(PATH),
   image: absoluteUrl(SHARE_IMAGE),
-  provider: {
-    "@type": "Organization",
-    name: "Davis Elen Advertising",
-    url: SITE_URL,
-  },
+  provider: ORGANIZATION,
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Consumer PR & Brand Management",

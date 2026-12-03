@@ -9,6 +9,7 @@ import HeadingReveal from "../design-system/components/HeadingReveal.jsx";
 import { JobRow, JobPositionField, JobMetaField } from "../design-system/components/JobRow.jsx";
 import snapshot from "../data/job-openings.json";
 import { applyUrl, jobListUrl } from "../data/adp.js";
+import JsonLd from "../components/JsonLd.jsx";
 import { normalize, toJobPosting } from "../lib/job-openings.js";
 
 // Standard Error Boundary class component for catching runtime render errors
@@ -235,22 +236,7 @@ function JobOpeningsContent() {
       {openings
         .filter((opening) => opening.description)
         .map((opening) => (
-          <script
-            key={opening.id}
-            type="application/ld+json"
-            // Children, not dangerouslySetInnerHTML: React inserts this as a
-            // text node, so the script's textContent is the exact JSON string
-            // and JSON.parse() round-trips it.
-            //
-            // The `<` escape guards against description (raw third-party
-            // HTML from ADP's Froala editor — see toJobPosting()) containing
-            // a literal "</script>" that would terminate this tag early in
-            // any context that re-parses this as HTML. Harmless today since
-            // React never does that, but it's the standard JSON-LD hardening
-            // and < round-trips through JSON.parse() identically to `<`.
-          >
-            {JSON.stringify(toJobPosting(opening)).replace(/</g, "\\u003c")}
-          </script>
+          <JsonLd key={opening.id} data={toJobPosting(opening)} />
         ))}
     </section>
   );

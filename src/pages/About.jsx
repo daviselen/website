@@ -10,6 +10,7 @@ import Marquee from "../design-system/components/Marquee.jsx";
 import Picture from "../design-system/components/Picture.jsx";
 import { holdForMedia } from "../lib/siteReady.js";
 import useMediaQuery from "../lib/useMediaQuery.js";
+import { ORG_NAME, SITE_URL } from "../data/site.js";
 import { useVideoFailsafe } from "../lib/useVideoFailsafe.js";
 
 // Hosted on Vimeo rather than self-served from /public/videos, so the overlay
@@ -502,8 +503,8 @@ export default function About() {
       itemType="https://schema.org/Organization"
       className="flex min-h-screen flex-col gap-0 bg-surface-default pb-1000 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000 lg:pb-1800"
     >
-      <meta itemProp="name" content="Davis Elen Advertising" />
-      <meta itemProp="url" content="https://daviselen.com" />
+      <meta itemProp="name" content={ORG_NAME} />
+      <meta itemProp="url" content={SITE_URL} />
       
       <section id="top">
         <MastheadImage src="/images/about-masthead.jpg" alt="About Davis Elen Advertising" title={`Inside \nthe Box`} />
