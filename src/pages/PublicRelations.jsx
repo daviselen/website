@@ -67,7 +67,7 @@ export default function PublicRelations() {
       />
       <section id="top">
         <MastheadImage
-          src="/images/social-media-masthead.jpg"
+          src="/images/public-relations-masthead.jpg"
           alt="Consumer PR & Brand Management"
           title={`Consumer\nPR & Brand\nManagement`}
         />
