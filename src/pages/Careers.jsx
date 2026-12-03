@@ -15,9 +15,9 @@ import { pageSeo } from "../data/seo.js";
 // three copy-pasted JSX blocks before rather than three genuinely different
 // rows.
 const ALWAYS_LOOKING_JOBS = [
-  { href: "mailto:careers@daviselen.com", title: "Copywriter" },
-  { href: "mailto:careers@daviselen.com", title: "Art Director" },
-  { href: "mailto:careers@daviselen.com", title: "Production Designer" },
+  { href: "mailto:contact@daviselen.com", title: "Copywriter" },
+  { href: "mailto:contact@daviselen.com", title: "Art Director" },
+  { href: "mailto:contact@daviselen.com", title: "Production Designer" },
 ];
 
 const benefits = [
