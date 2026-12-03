@@ -35,12 +35,10 @@ export default function PlayPauseIcon({ playing, className = "" }) {
         cx="20"
         cy="20"
         r="19.25"
-        fill="black"
-        fillOpacity="0.4"
-        stroke="white"
         strokeWidth="1.5"
+        className="fill-transparent stroke-current md:fill-neutral-1000/40"
       />
-      <path ref={pathRef} d={PLAY_D} fill="white" />
+      <path ref={pathRef} d={PLAY_D} fill="currentColor" />
     </svg>
   );
 }

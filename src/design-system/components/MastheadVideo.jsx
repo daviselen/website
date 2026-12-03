@@ -347,6 +347,11 @@ export default function MastheadVideo({
   };
 
   return (
+    // The controls sit over the video from md up, and below it on phones,
+    // where they would otherwise cover too much of a small frame. Below the
+    // video they're on the page, not the footage, so they take the page's
+    // text colour instead of white.
+    <div className="relative">
     <div
       ref={wrapRef}
       className={`relative overflow-hidden ${className}`}
@@ -417,9 +422,10 @@ export default function MastheadVideo({
         />
         </div>
       </div>
+    </div>
       <div
         ref={controlsRef}
-        className={`absolute bottom-300 right-300 flex gap-100 ${revealed && !failed ? "" : "invisible"}`}
+        className={`mt-100 flex justify-center gap-100 text-neutral-0 light:text-neutral-1000 sm:mt-200 md:absolute md:bottom-300 md:right-300 md:mt-0 md:text-neutral-0 md:light:text-neutral-0 ${revealed && !failed ? "" : "invisible"}`}
       >
           <button
             type="button"
@@ -428,12 +434,32 @@ export default function MastheadVideo({
             aria-label="Restart video"
             className="size-500 rounded-full transition-opacity hover:opacity-80 disabled:cursor-default disabled:opacity-40 disabled:hover:opacity-40"
           >
-            <img
+            <svg
               ref={restartIconRef}
-              src="/icons/icon-restart.svg"
-              alt=""
+              viewBox="0 0 40 40"
+              fill="none"
+              aria-hidden="true"
               className="size-full"
-            />
+            >
+              <circle
+                cx="20"
+                cy="20"
+                r="19.25"
+                strokeWidth="1.5"
+                className="fill-transparent stroke-current md:fill-neutral-1000/40"
+              />
+              <path
+                d="M15.226 14.8807C12.3986 17.5173 12.244 21.9467 14.8805 24.7741C17.5171 27.6015 21.9466 27.7562 24.774 25.1196C27.6014 22.483 27.756 18.0536 25.1195 15.2262C23.6198 13.618 21.9413 12.951 19.9062 13.094"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M17.0405 13.3167C16.8546 13.1982 16.8557 12.9264 17.0426 12.8095L21.2375 10.1833C21.4377 10.0579 21.6976 10.2025 21.6966 10.4388L21.675 15.7253C21.6741 15.9616 21.413 16.1041 21.2138 15.9771L17.0405 13.3167Z"
+                fill="currentColor"
+              />
+            </svg>
           </button>
           <button
             type="button"
@@ -448,13 +474,13 @@ export default function MastheadVideo({
             onClick={toggleMuted}
             aria-label={muted ? "Unmute video" : "Mute video"}
             aria-pressed={!muted}
-            className="flex size-500 items-center justify-center rounded-full border-1.5 border-neutral-0 bg-neutral-1000/40 text-neutral-0 transition-colors hover:bg-neutral-1000/70"
+            className="flex size-500 items-center justify-center rounded-full border-1.5 border-current transition-colors md:bg-neutral-1000/40 md:hover:bg-neutral-1000/70"
           >
             <span className="flex h-5 items-center gap-50" aria-hidden="true">
               {BARS.map((bar, i) => (
                 <span
                   key={i}
-                  className={`block h-5 w-50 rounded-full bg-neutral-0 transition-transform duration-200 ${muted ? "" : "animate-waveform reduced-motion:animate-none"}`}
+                  className={`block h-5 w-50 rounded-full bg-current transition-transform duration-200 ${muted ? "" : "animate-waveform reduced-motion:animate-none"}`}
                   style={{
                     transformOrigin: "center",
                     transform: muted ? "scaleY(0.15)" : undefined,
