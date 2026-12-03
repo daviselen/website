@@ -148,6 +148,10 @@ const router = createBrowserRouter([
             lazy: () => import("./pages/Dice").then(lazyPage),
           },
           {
+            path: "/de-tuesdays",
+            lazy: () => import("./pages/DeTuesdays").then(lazyPage),
+          },
+          {
             path: "/privacy-policy",
             lazy: () => import("./pages/PrivacyPolicy").then(lazyPage),
           },

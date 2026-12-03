@@ -175,6 +175,8 @@ export default {
         // hero reserves its height before the image arrives.
         "news-hero": "1792 / 720",
         "image-card": "8 / 9",
+        // Not a Figma token: DE Tuesdays posters are tabloid (11 x 17) prints.
+        poster: "11 / 17",
         // Home mobile frame (402): image crops read off the Figma cards at
         // 354px wide — Proof 257.33, Inside Out 252.65, News 321.67 — and the
         // masthead media (354 x 443).
