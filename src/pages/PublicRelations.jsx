@@ -11,19 +11,24 @@ const pillars = [
   {
     heading: "Modern Storytelling & Digital Strategy",
     body: "In partnership with our social team, we pair original creative and production with integrated organic and paid social strategies—spotlighted through brand narratives, client stories, and the real people behind them—to maintain an active, authentic dialogue with consumers every day.",
+    src: "/images/public-relations-digital-strategy.jpg",
+    alt: "Modern Storytelling & Digital Strategy",
   },
   {
     heading: "Influencer & High-Impact Partnerships",
     body: "We build instant third-party credibility and brand ambassadorship through strategic alignment with influential creators, pop culture and gaming figures, top-tier celebrities, and collegiate and professional athletes.",
+    src: "/images/public-relations-influencer.jpg",
+    alt: "Influencer & High-Impact Partnerships",
   },
   {
     heading: "Multicultural & Purpose-Driven Engagement",
     body: "We foster deep, meaningful connections through dedicated nonprofit partnerships, impactful activations, and authentic, culturally relevant content and experiences that celebrate diverse communities—including African American, Asian, Hispanic, and LGBTQ+ segments—across the U.S. and around the globe.",
+    src: "/images/public-relations-multicultural.jpg",
+    alt: "Multicultural & Purpose-Driven Engagement",
   },
 ].map((pillar) => ({
   ...pillar,
-  src: "/images/social-media-mcdonalds.jpg",
-  alt: "",
+  image: absoluteUrl(pillar.src),
 }));
 
 const PATH = "/work/public-relations";
