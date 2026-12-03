@@ -1,5 +1,26 @@
 {
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "redirects": [
+    { "source": "/about-leadership", "destination": "/about", "permanent": true },
+    { "source": "/about-leadership/", "destination": "/about", "permanent": true },
+    { "source": "/davis-elen-advertising-retail-presence-map", "destination": "/about/retail-presence-map", "permanent": true },
+    { "source": "/davis-elen-advertising-retail-presence-map/", "destination": "/about/retail-presence-map", "permanent": true },
+    { "source": "/capabilities-deck", "destination": "/", "permanent": true },
+    { "source": "/capabilities-deck/", "destination": "/", "permanent": true },
+    { "source": "/capabilities/:path*", "destination": "/", "permanent": true },
+    { "source": "/position-art-director", "destination": "/careers", "permanent": true },
+    { "source": "/position-art-director/", "destination": "/careers", "permanent": true },
+    { "source": "/position-copywriter", "destination": "/careers", "permanent": true },
+    { "source": "/position-copywriter/", "destination": "/careers", "permanent": true },
+    { "source": "/position-production-designer", "destination": "/careers", "permanent": true },
+    { "source": "/position-production-designer/", "destination": "/careers", "permanent": true },
+    { "source": "/position-project-manager", "destination": "/careers", "permanent": true },
+    { "source": "/position-project-manager/", "destination": "/careers", "permanent": true },
+    { "source": "/smart-final-alex", "destination": "/work/alex-in-the-wild", "permanent": true },
+    { "source": "/smart-final-alex/", "destination": "/work/alex-in-the-wild", "permanent": true },
+    { "source": "/toyota-ugc", "destination": "/work/social-media", "permanent": true },
+    { "source": "/toyota-ugc/", "destination": "/work/social-media", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
