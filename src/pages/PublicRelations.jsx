@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import PageHead, { SITE_URL, absoluteUrl } from "../components/PageHead.jsx";
 import { useStaggerReveal } from "../design-system/animation.js";
 import MastheadImage from "../design-system/components/MastheadImage";
 import SplitIntro from "../design-system/components/SplitIntro";
@@ -24,12 +25,49 @@ const pillars = [
   alt: "",
 }));
 
+const PATH = "/work/public-relations";
+const TITLE = "Consumer PR & Brand Management | Davis Elen";
+const DESCRIPTION =
+  "Davis Elen pairs a traditional PR foundation with modern, digital-first storytelling: media relations, crisis management, influencer partnerships and purpose-driven engagement.";
+const SHARE_IMAGE = "/images/social-media-masthead.jpg";
+
+// schema.org Service: what we offer, with the three pillars as its offers.
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Consumer PR & Brand Management",
+  serviceType: "Public relations",
+  description: DESCRIPTION,
+  url: absoluteUrl(PATH),
+  image: absoluteUrl(SHARE_IMAGE),
+  provider: {
+    "@type": "Organization",
+    name: "Davis Elen Advertising",
+    url: SITE_URL,
+  },
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Consumer PR & Brand Management",
+    itemListElement: pillars.map(({ heading, body }) => ({
+      "@type": "Offer",
+      itemOffered: { "@type": "Service", name: heading, description: body },
+    })),
+  },
+};
+
 export default function PublicRelations() {
   const gridRef = useRef(null);
   useStaggerReveal(gridRef, { amount: 0.333 });
 
   return (
     <main className="flex min-h-screen flex-col gap-0 bg-surface-default pb-1800 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000">
+      <PageHead
+        title={TITLE}
+        description={DESCRIPTION}
+        path={PATH}
+        image={SHARE_IMAGE}
+        jsonLd={JSON_LD}
+      />
       <section id="top">
         <MastheadImage
           src="/images/social-media-masthead.jpg"
