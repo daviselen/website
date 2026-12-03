@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import PageHead, { creativeWorkLd } from "../components/PageHead.jsx";
 import Button from "../design-system/components/Button.jsx";
 import HeadingReveal from "../design-system/components/HeadingReveal.jsx";
 import MastheadImage from "../design-system/components/MastheadImage.jsx";
@@ -39,40 +40,28 @@ function CaseStudyView({ slug }) {
 
   const { campaign, client, headline, copy, vimeoId, link, mastheadAspect = "aspect-video" } = study;
   const title = `${campaign}: ${client} | Davis Elen`;
-  const url = `https://www.daviselen.com/work/${slug}`;
-  const image = `https://www.daviselen.com${PLACEHOLDER_IMAGE}`;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
+  const path = `/work/${slug}`;
+  const jsonLd = creativeWorkLd({
     name: `${campaign}: ${client}`,
     description: copy,
-    url,
-    image,
+    path,
+    image: PLACEHOLDER_IMAGE,
     about: { "@type": "Brand", name: client },
-    creator: {
-      "@type": "Organization",
-      name: "Davis Elen Advertising",
-      url: "https://www.daviselen.com",
-    },
-  };
+  });
 
   return (
     <main
       itemScope
       itemType="https://schema.org/CreativeWork"
       className="flex min-h-screen flex-col gap-0 bg-surface-default pb-1000 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000 lg:pb-1800 xl:pb-3000">
-      <title>{title}</title>
-      <meta name="description" content={copy} />
-      <link rel="canonical" href={url} />
-      <meta property="og:type" content="article" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={copy} />
-      <meta property="og:url" content={url} />
-      <meta property="og:image" content={image} />
-      <meta name="twitter:card" content="summary_large_image" />
-      <script type="application/ld+json">
-        {JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
-      </script>
+      <PageHead
+        title={title}
+        description={copy}
+        path={path}
+        image={PLACEHOLDER_IMAGE}
+        type="article"
+        jsonLd={jsonLd}
+      />
 
       <section id="top">
         {vimeoId ? (
@@ -126,7 +115,7 @@ function CaseStudyView({ slug }) {
           )}
         </div>
       </section>
-      <MoreWork key={slug} current={`/work/${slug}`} />
+      <MoreWork key={slug} current={path} />
     </main>
   );
 }

@@ -25,7 +25,6 @@ const EXISTING_CONTENT_RULE_OVERRIDES = {
 const TAILWIND_TOKEN_RULES_WARN_FILES = [
   "src/main.jsx",
   "src/pages/HomePage.jsx",
-  "src/sections/NavBar.jsx",
   "src/sections/Masthead.jsx",
   "src/sections/Proof.jsx",
   "src/sections/PortfolioGrid.jsx",

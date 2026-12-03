@@ -1,3 +1,4 @@
+import PageHead from "../components/PageHead";
 import MastheadImage from "../design-system/components/MastheadImage";
 import TextReveal from "../design-system/components/TextReveal";
 import HeadingReveal from "../design-system/components/HeadingReveal";
@@ -5,12 +6,11 @@ import Picture from "../design-system/components/Picture";
 import { useOverlay } from "../design-system/components/Overlay";
 import { DE_TUESDAYS_POSTERS } from "../data/deTuesdays.js";
 
-const CANONICAL = "https://www.daviselen.com/de-tuesdays";
+const PATH = "/de-tuesdays";
 const TITLE = "DE Tuesdays | Davis Elen";
 const DESCRIPTION =
   "DE Tuesdays is Davis Elen’s monthly agency-wide get-together: guest speakers, lunch and a break to mingle with colleagues. Browse the posters.";
-const SHARE_IMAGE =
-  "https://www.daviselen.com/images/de-tuesdays/masthead.jpg";
+const SHARE_IMAGE = "/images/de-tuesdays/masthead.jpg";
 
 const INTRO =
   "What does a horror film screenwriter and a media maven have in common? Both have been featured speakers at “DE Tuesdays,” a monthly agency-wide get together where the only rule is there are no rules. It’s just a fun opportunity to maybe learn a thing or two about a discipline entirely different from our own. It’s also a welcome chance to take a break and mix and mingle with fellow co-workers we may not see on a daily basis.";
@@ -73,15 +73,12 @@ export default function DeTuesdays() {
 
   return (
     <main className="flex min-h-screen flex-col gap-0 bg-surface-default pb-1000 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000 lg:pb-1800">
-      <title>{TITLE}</title>
-      <meta name="description" content={DESCRIPTION} />
-      <link rel="canonical" href={CANONICAL} />
-      <meta property="og:type" content="website" />
-      <meta property="og:title" content={TITLE} />
-      <meta property="og:description" content={DESCRIPTION} />
-      <meta property="og:url" content={CANONICAL} />
-      <meta property="og:image" content={SHARE_IMAGE} />
-      <meta name="twitter:card" content="summary_large_image" />
+      <PageHead
+        title={TITLE}
+        description={DESCRIPTION}
+        path={PATH}
+        image={SHARE_IMAGE}
+      />
 
       <section id="top">
         {/* The masthead artwork already spells out "DE Tuesdays" in

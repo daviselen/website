@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import MastheadImage from "../design-system/components/MastheadImage";
 import CTABanner from "../sections/CTABanner";
 import MediaObject from "../design-system/components/MediaObject.jsx";
@@ -9,6 +9,7 @@ import HeadingReveal from "../design-system/components/HeadingReveal.jsx";
 import Marquee from "../design-system/components/Marquee.jsx";
 import Picture from "../design-system/components/Picture.jsx";
 import { holdForMedia } from "../lib/siteReady.js";
+import useMediaQuery from "../lib/useMediaQuery.js";
 import { useVideoFailsafe } from "../lib/useVideoFailsafe.js";
 
 // Hosted on Vimeo rather than self-served from /public/videos, so the overlay
@@ -401,21 +402,8 @@ function PersonVideo({ person }) {
 
 // Page size follows the grid's column count (1 / 3 / 4 columns, matching the
 // grid classes below) so a page is always whole rows: 4 / 6 / 12 people.
-const PAGE_SIZES = [
-  { query: "(min-width: 1024px)", size: 12 },
-  { query: "(min-width: 768px)", size: 6 },
-];
-const PHONE_PAGE_SIZE = 4;
-
-function pageSize() {
-  return PAGE_SIZES.find(({ query }) => window.matchMedia(query).matches)?.size ?? PHONE_PAGE_SIZE;
-}
-
-function subscribePageSize(callback) {
-  const lists = PAGE_SIZES.map(({ query }) => window.matchMedia(query));
-  lists.forEach((l) => l.addEventListener("change", callback));
-  return () => lists.forEach((l) => l.removeEventListener("change", callback));
-}
+const LG_QUERY = "(min-width: 1024px)";
+const MD_QUERY = "(min-width: 768px)";
 
 function PagerButton({ direction, disabled, onClick }) {
   const label = direction < 0 ? "Previous page" : "Next page";
@@ -449,7 +437,9 @@ function PagerButton({ direction, disabled, onClick }) {
 // Gallery paging in the manner of a Teams call: < 1 / 2 >, left-aligned under
 // the grid, with the arrows dimmed at the ends.
 function PeopleGrid() {
-  const perPage = useSyncExternalStore(subscribePageSize, pageSize, () => PHONE_PAGE_SIZE);
+  const lg = useMediaQuery(LG_QUERY);
+  const md = useMediaQuery(MD_QUERY);
+  const perPage = lg ? 12 : md ? 6 : 4;
   // Tracks the first person on screen rather than a page number, so resizing
   // across a breakpoint keeps that person visible.
   const [first, setFirst] = useState(0);
