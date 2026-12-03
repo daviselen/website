@@ -24,7 +24,7 @@ const FADE_DURATION = 0.5;
 // Routes that render their own full-bleed UI: no footer, and the nav bar
 // collapses to just the logo. Matched against the *displayed* pathname
 // (see below), never `location.pathname`.
-const BARE_CHROME_ROUTES = ["/about/retail-map"];
+const BARE_CHROME_ROUTES = ["/about/retail-presence-map"];
 
 const isBareChrome = (pathname) =>
   BARE_CHROME_ROUTES.some(

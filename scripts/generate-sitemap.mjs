@@ -9,7 +9,7 @@ import { SITE_URL } from "../src/data/site.js";
 const STATIC_ROUTES = [
   "/",
   "/about",
-  "/about/retail-map",
+  "/about/retail-presence-map",
   "/careers",
   "/contact",
   "/de-tuesdays",

@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 const ROUTES = [
   "/",
   "/about",
-  "/about/retail-map",
+  "/about/retail-presence-map",
   "/careers",
   "/contact",
   "/work/social-media",
@@ -16,7 +16,7 @@ const ROUTES = [
 
 // Routes with no h1 / inner <main> (full-bleed UI) name their own ready signal.
 const READY = {
-  "/about/retail-map": (page) => page.getByText(/\d+ locations/).first(),
+  "/about/retail-presence-map": (page) => page.getByText(/\d+ locations/).first(),
 };
 
 // Known noise that is not a render failure. Keep this list short and specific.

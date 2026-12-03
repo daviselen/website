@@ -103,7 +103,7 @@ const router = createBrowserRouter([
             lazy: () => import("./pages/About").then(lazyPage),
           },
           {
-            path: "/about/retail-map",
+            path: "/about/retail-presence-map",
             element: (
               <Suspense
                 fallback={

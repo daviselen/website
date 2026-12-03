@@ -23,7 +23,7 @@ const ORIGIN_STORY = {
   title: "Our Origin Story",
 };
 
-// Same lazy import main.jsx gives the /about/retail-map route, so the two
+// Same lazy import main.jsx gives the /about/retail-presence-map route, so the two
 // share one chunk: mapbox-gl and the geocoder (the heaviest dependencies in
 // the app) stay out of the About bundle and only download when the overlay is
 // actually opened. The element is built once at module scope — `lazy` defers
