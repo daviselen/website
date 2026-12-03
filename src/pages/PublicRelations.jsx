@@ -62,7 +62,7 @@ export default function PublicRelations() {
   useStaggerReveal(gridRef, { amount: 0.333 });
 
   return (
-    <main className="flex min-h-screen flex-col gap-0 bg-surface-default pb-1800 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000">
+    <main className="flex min-h-screen flex-col gap-0 bg-surface-default pb-3000 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000">
       <PageHead
         title={TITLE}
         description={DESCRIPTION}

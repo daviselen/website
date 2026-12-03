@@ -38,7 +38,7 @@ export default function SocialMedia({ className = "mx-300 lg:mx-8" }) {
 
     return (
         <main
-            className="flex min-h-screen flex-col gap-0 bg-surface-default light:bg-neutral-0 pb-1800 font-narrow font-light text-neutral-0 light:text-neutral-1000"
+            className="flex min-h-screen flex-col gap-0 bg-surface-default light:bg-neutral-0 pb-3000 font-narrow font-light text-neutral-0 light:text-neutral-1000"
         >
             <PageHead {...pageSeo("/work/social-media")} />
             <section id="top">
