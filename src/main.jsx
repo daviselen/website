@@ -136,6 +136,10 @@ const router = createBrowserRouter([
             lazy: () => import("./pages/LakersToyota").then(lazyPage),
           },
           {
+            path: "/work/public-relations",
+            lazy: () => import("./pages/PublicRelations").then(lazyPage),
+          },
+          {
             path: "/work/super-snorkel-tours",
             lazy: () => import("./pages/BodyGlove").then(lazyPage),
           },
