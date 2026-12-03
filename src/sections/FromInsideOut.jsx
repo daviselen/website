@@ -66,6 +66,7 @@ const culture = {
   body: "Mixed teams. Strong opinions. Steak and bones for everybody. We'd rather slow down the crazy ones than push the nice ones.",
   src: "/images/socialpr-de-culture.jpg",
   alt: "Davis Elen team member portrait",
+  to: "/de-tuesdays",
 };
 
 export default function FromInsideOut() {
