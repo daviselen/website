@@ -173,6 +173,10 @@ export default {
       // ratio below crops them slightly (`object-cover`).
       aspectRatio: {
         "contact-masthead": "1853 / 747",
+        // Not a Figma token: the home masthead video (1920 x 812). Desktop
+        // sizes the frame by height (0.4229 of the width); phones use this
+        // ratio so the clip isn't cropped to a portrait box.
+        "home-masthead": "1920 / 812",
         // Not a Figma token: the News story hero frame (1792 x 720), so the
         // hero reserves its height before the image arrives.
         "news-hero": "1792 / 720",
