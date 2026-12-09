@@ -1,3 +1,5 @@
+import PageHead, { creativeWorkLd } from "../components/PageHead.jsx";
+import { pageSeo } from "../data/seo.js";
 import HeadingReveal from "../design-system/components/HeadingReveal.jsx";
 import Channel from "../design-system/components/Channel.jsx";
 import MastheadImage from "../design-system/components/MastheadImage.jsx";
@@ -12,26 +14,15 @@ import MoreWork from "../sections/MoreWork.jsx";
 const { headline, copy } = caseStudies["super-snorkel-tours"];
 
 const PATH = "/work/super-snorkel-tours";
-const CANONICAL = `https://www.daviselen.com${PATH}`;
-const TITLE = "Super Snorkel Tours: Body Glove Cruises | Davis Elen";
-const DESCRIPTION =
-  "Davis Elen turned Hawaii visitors into Body Glove Cruises adventurers with a Kona airport takeover and an online campaign that delivered a 4.2x return on ad spend.";
-const SHARE_IMAGE = "https://www.daviselen.com/images/work-bgc-masthead.jpg";
+const { title: TITLE, description: DESCRIPTION, image: SHARE_IMAGE } = pageSeo(PATH);
 
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "CreativeWork",
+const JSON_LD = creativeWorkLd({
   name: "Super Snorkel Tours: Body Glove Cruises",
   description: DESCRIPTION,
-  url: CANONICAL,
+  path: PATH,
   image: SHARE_IMAGE,
   about: { "@type": "Brand", name: "Body Glove Cruises" },
-  creator: {
-    "@type": "Organization",
-    name: "Davis Elen Advertising",
-    url: "https://www.daviselen.com",
-  },
-};
+});
 
 export default function BodyGlove() {
   return (
@@ -40,18 +31,14 @@ export default function BodyGlove() {
       itemType="https://schema.org/CreativeWork"
       className="flex min-h-screen flex-col gap-0 bg-surface-default pb-1000 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000 lg:pb-1800"
     >
-      <title>{TITLE}</title>
-      <meta name="description" content={DESCRIPTION} />
-      <link rel="canonical" href={CANONICAL} />
-      <meta property="og:type" content="article" />
-      <meta property="og:title" content={TITLE} />
-      <meta property="og:description" content={DESCRIPTION} />
-      <meta property="og:url" content={CANONICAL} />
-      <meta property="og:image" content={SHARE_IMAGE} />
-      <meta name="twitter:card" content="summary_large_image" />
-      <script type="application/ld+json">
-        {JSON.stringify(JSON_LD).replace(/</g, "\\u003c")}
-      </script>
+      <PageHead
+        title={TITLE}
+        description={DESCRIPTION}
+        path={PATH}
+        image={SHARE_IMAGE}
+        type="article"
+        jsonLd={JSON_LD}
+      />
 
       <section id="top">
         <MastheadImage

@@ -1,7 +1,7 @@
 // Rebuilt from get_design_context's real reference for the "Footer" frame
 // (nodeId 1715:654). Real spec, several sizes off from the previous pass:
 //   - Logo is 192x200 (not 64x64/80x80 like earlier guesses) — via the
-//     shared <DeLogo />, the same component NavBar uses.
+//     shared <DeLogo />, the same component NavBarAlt uses.
 //   - Border is a full white 2px rule on BOTH top and bottom of the
 //     footer block, with 80px padding above / 160px below — not a single
 //     top border. The border itself is inset the same 32px as everything
@@ -17,8 +17,11 @@
 //     tracking-widest.
 //   - Cities are 64px Knockout with an unusually loose 130px line-height
 //     (a deliberate spaced-out look) and a 48px gap, not space-y-2.
-import { useRef, useSyncExternalStore } from "react";
+import { useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
+import useMediaQuery from "../lib/useMediaQuery.js";
+import { reopenBanner, useConsent } from "../lib/consent.js";
+import { CONTACT_EMAIL, PHONE, SOCIAL_LINKS as social } from "../data/site.js";
 import DeLogo from "../design-system/components/DeLogo.jsx";
 import ThemeToggle from "../design-system/components/ThemeToggle.jsx";
 import MotionToggle from "../design-system/components/MotionToggle.jsx";
@@ -55,13 +58,6 @@ const footerNav = [
 // link-social (18/18) from md.
 const navLinkClass =
   "relative font-narrow text-base leading-none after:absolute after:-inset-y-2 after:inset-x-0 md:text-link-social font-light uppercase hover:text-primary-300 light:hover:text-primary-800";
-const social = [
-  { label: "Instagram", href: "https://www.instagram.com/daviselen" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/daviselen" },
-  { label: "YouTube", href: "https://www.youtube.com/@daviselenadvertising" },
-  { label: "Facebook", href: "https://www.facebook.com/daviselen" },
-  { label: "X (Twitter)", href: "https://x.com/daviselen" },
-];
 
 // motion's `custom={index}` fed a variant FUNCTION, which returned a
 // per-element delay. GSAP has no custom-prop mechanism, so the index comes
@@ -81,30 +77,19 @@ const REVEAL_END = "bottom top"; // no top inset, so the real viewport top
 // placed by JS rather than two copies swapped by CSS, because ThemeToggle
 // holds its selection in local state and a hidden copy would go stale.
 const WIDE_QUERY = "(min-width: 1440px)";
-const subscribeWide = (onChange) => {
-  const query = window.matchMedia(WIDE_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
-const getWide = () => window.matchMedia(WIDE_QUERY).matches;
 
 // md (768px): below it "Back to top" is the last item of the nav row, from it
 // the separate right-aligned button. Below 1440 the theme switcher follows
 // whichever one is showing.
 const MD_QUERY = "(min-width: 768px)";
-const subscribeMd = (onChange) => {
-  const query = window.matchMedia(MD_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
-const getMd = () => window.matchMedia(MD_QUERY).matches;
 
 export default function Footer() {
   const footerRef = useRef(null);
+  const consent = useConsent();
   const { pathname } = useLocation();
   const backToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
-  const wide = useSyncExternalStore(subscribeWide, getWide);
-  const md = useSyncExternalStore(subscribeMd, getMd);
+  const wide = useMediaQuery(WIDE_QUERY);
+  const md = useMediaQuery(MD_QUERY);
 
   useGSAP(
     () => {
@@ -252,18 +237,18 @@ export default function Footer() {
           >
             <div className="flex flex-col gap-4 font-narrow text-fluid-md font-light uppercase md:text-2xl md:leading-8 lg:gap-6 py-[0.075em]">
               <a
-                href="mailto:contact@daviselen.com"
+                href={`mailto:${CONTACT_EMAIL}`}
                 itemProp="email"
                 className="relative after:absolute after:-inset-y-1 after:inset-x-0 hover:text-primary-300 light:hover:text-primary-800 transition-colors duration-300"
               >
-                contact@daviselen.com
+                {CONTACT_EMAIL}
               </a>
               <a
-                href="tel:2136887000"
+                href={`tel:${PHONE.tel}`}
                 itemProp="telephone"
                 className="relative after:absolute after:-inset-y-1 after:inset-x-0 hover:text-primary-300 light:hover:text-primary-800 transition-colors duration-300"
               >
-                213.688.7000
+                {PHONE.dotted}
               </a>
             </div>
           </div>
@@ -351,6 +336,16 @@ export default function Footer() {
           <div className="hidden">
             <MotionToggle />
           </div>
+          {/* Only for visitors where consent applies (see lib/consent.js). */}
+          {consent.region === "required" && (
+            <button
+              type="button"
+              onClick={reopenBanner}
+              className={`${navLinkClass} whitespace-nowrap`}
+            >
+              Cookie settings
+            </button>
+          )}
         </div>
         </div>
       </div>

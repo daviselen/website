@@ -1,5 +1,7 @@
 import { useRef } from "react";
 import { useOverlay } from "../design-system/components/Overlay.jsx";
+import PageHead, { creativeWorkLd } from "../components/PageHead.jsx";
+import { pageSeo } from "../data/seo.js";
 import HeadingReveal from "../design-system/components/HeadingReveal.jsx";
 import Card from "../design-system/components/Card.jsx";
 import Channel from "../design-system/components/Channel.jsx";
@@ -13,10 +15,7 @@ import CTABanner from "../sections/CTABanner.jsx";
 import MoreWork from "../sections/MoreWork.jsx";
 
 const PATH = "/work/dice-branding";
-const CANONICAL = `https://www.daviselen.com${PATH}`;
-const TITLE = "Dice: We Speak Tech | Davis Elen";
-const DESCRIPTION =
-  "Davis Elen rebuilt the Dice.com brand from the ground up, covering messaging, visual identity and advertising around one ownable truth: Where tech connects.";
+const { title: TITLE, description: DESCRIPTION, image: SHARE_IMAGE } = pageSeo(PATH);
 const YOUTUBE_VIDEO = {
   embed: "https://www.youtube.com/embed/rwSqk-ITESA?autoplay=1&rel=0",
   title: "7 Reasons I Love Being a Software Engineer",
@@ -41,22 +40,14 @@ const INSTAGRAM_VIDEOS = [
   embed: `https://player.vimeo.com/video/${v.id}?autoplay=1&dnt=1`,
 }));
 
-const SHARE_IMAGE = "https://www.daviselen.com/images/work-dice-masthead.jpg";
 
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "CreativeWork",
+const JSON_LD = creativeWorkLd({
   name: "Dice: We Speak Tech",
   description: DESCRIPTION,
-  url: CANONICAL,
+  path: PATH,
   image: SHARE_IMAGE,
   about: { "@type": "Brand", name: "Dice.com" },
-  creator: {
-    "@type": "Organization",
-    name: "Davis Elen Advertising",
-    url: "https://www.daviselen.com",
-  },
-};
+});
 
 export default function Dice() {
   const { openOverlay } = useOverlay();
@@ -68,18 +59,14 @@ export default function Dice() {
       itemType="https://schema.org/CreativeWork"
       className="flex min-h-screen flex-col gap-0 bg-surface-default pb-1000 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000 lg:pb-1800"
     >
-      <title>{TITLE}</title>
-      <meta name="description" content={DESCRIPTION} />
-      <link rel="canonical" href={CANONICAL} />
-      <meta property="og:type" content="article" />
-      <meta property="og:title" content={TITLE} />
-      <meta property="og:description" content={DESCRIPTION} />
-      <meta property="og:url" content={CANONICAL} />
-      <meta property="og:image" content={SHARE_IMAGE} />
-      <meta name="twitter:card" content="summary_large_image" />
-      <script type="application/ld+json">
-        {JSON.stringify(JSON_LD).replace(/</g, "\\u003c")}
-      </script>
+      <PageHead
+        title={TITLE}
+        description={DESCRIPTION}
+        path={PATH}
+        image={SHARE_IMAGE}
+        type="article"
+        jsonLd={JSON_LD}
+      />
 
       <section id="top">
         <MastheadClip

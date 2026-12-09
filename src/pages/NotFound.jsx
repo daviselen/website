@@ -16,6 +16,10 @@ import RotatingCube from "../components/RotatingCube.jsx";
 export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col bg-surface-default px-300 pb-1000 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000 sm:pb-1200 md:pb-1400 lg:px-8 lg:pb-1800">
+      {/* The server answers 200 for every path (catch-all rewrite), so this is
+          the only signal telling crawlers an unknown URL isn't a page. React 19
+          hoists it into <head> and removes it again when the route changes. */}
+      <meta name="robots" content="noindex" />
       <div className="flex items-center justify-between rounded-md bg-surface-alt px-300 py-500 light:bg-neutral-100 md:aspect-contact-masthead md:px-300 md:py-0 lg:px-8">
         <HeadingReveal
           as="h1"

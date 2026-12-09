@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import MastheadImage from "../design-system/components/MastheadImage";
 import CTABanner from "../sections/CTABanner";
 import MediaObject from "../design-system/components/MediaObject.jsx";
@@ -9,7 +9,11 @@ import HeadingReveal from "../design-system/components/HeadingReveal.jsx";
 import Marquee from "../design-system/components/Marquee.jsx";
 import Picture from "../design-system/components/Picture.jsx";
 import { holdForMedia } from "../lib/siteReady.js";
+import useMediaQuery from "../lib/useMediaQuery.js";
+import { ORG_NAME, SITE_URL } from "../data/site.js";
 import { useVideoFailsafe } from "../lib/useVideoFailsafe.js";
+import PageHead from "../components/PageHead.jsx";
+import { pageSeo } from "../data/seo.js";
 
 // Hosted on Vimeo rather than self-served from /public/videos, so the overlay
 // gets its `embed` payload (an iframe player URL) instead of `src`. The
@@ -21,7 +25,7 @@ const ORIGIN_STORY = {
   title: "Our Origin Story",
 };
 
-// Same lazy import main.jsx gives the /about/retail-map route, so the two
+// Same lazy import main.jsx gives the /about/retail-presence-map route, so the two
 // share one chunk: mapbox-gl and the geocoder (the heaviest dependencies in
 // the app) stay out of the About bundle and only download when the overlay is
 // actually opened. The element is built once at module scope — `lazy` defers
@@ -401,21 +405,8 @@ function PersonVideo({ person }) {
 
 // Page size follows the grid's column count (1 / 3 / 4 columns, matching the
 // grid classes below) so a page is always whole rows: 4 / 6 / 12 people.
-const PAGE_SIZES = [
-  { query: "(min-width: 1024px)", size: 12 },
-  { query: "(min-width: 768px)", size: 6 },
-];
-const PHONE_PAGE_SIZE = 4;
-
-function pageSize() {
-  return PAGE_SIZES.find(({ query }) => window.matchMedia(query).matches)?.size ?? PHONE_PAGE_SIZE;
-}
-
-function subscribePageSize(callback) {
-  const lists = PAGE_SIZES.map(({ query }) => window.matchMedia(query));
-  lists.forEach((l) => l.addEventListener("change", callback));
-  return () => lists.forEach((l) => l.removeEventListener("change", callback));
-}
+const LG_QUERY = "(min-width: 1024px)";
+const MD_QUERY = "(min-width: 768px)";
 
 function PagerButton({ direction, disabled, onClick }) {
   const label = direction < 0 ? "Previous page" : "Next page";
@@ -449,7 +440,9 @@ function PagerButton({ direction, disabled, onClick }) {
 // Gallery paging in the manner of a Teams call: < 1 / 2 >, left-aligned under
 // the grid, with the arrows dimmed at the ends.
 function PeopleGrid() {
-  const perPage = useSyncExternalStore(subscribePageSize, pageSize, () => PHONE_PAGE_SIZE);
+  const lg = useMediaQuery(LG_QUERY);
+  const md = useMediaQuery(MD_QUERY);
+  const perPage = lg ? 12 : md ? 6 : 4;
   // Tracks the first person on screen rather than a page number, so resizing
   // across a breakpoint keeps that person visible.
   const [first, setFirst] = useState(0);
@@ -512,8 +505,9 @@ export default function About() {
       itemType="https://schema.org/Organization"
       className="flex min-h-screen flex-col gap-0 bg-surface-default pb-1000 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000 lg:pb-1800"
     >
-      <meta itemProp="name" content="Davis Elen Advertising" />
-      <meta itemProp="url" content="https://daviselen.com" />
+      <meta itemProp="name" content={ORG_NAME} />
+      <meta itemProp="url" content={SITE_URL} />
+      <PageHead {...pageSeo("/about")} />
       
       <section id="top">
         <MastheadImage src="/images/about-masthead.jpg" alt="About Davis Elen Advertising" title={`Inside \nthe Box`} />

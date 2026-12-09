@@ -178,7 +178,7 @@ export default function NavBar({ logoOnly = false }) {
   // same lifecycle the logo's own intro already relies on.
   useGSAP(
     () => {
-      // Same query as useSmoothScroll and DeLogoIntro. Bailing before the
+      // Same query as useSmoothScroll. Bailing before the
       // tween exists leaves every item at its resting position — there is no
       // hidden start state to undo, because `from` is what would have
       // applied it.

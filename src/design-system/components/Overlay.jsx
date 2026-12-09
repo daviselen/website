@@ -38,7 +38,13 @@ const OVERLAY_DURATION = 0.3;
 export function OverlayProvider({ children }) {
   const [payload, setPayload] = useState(null);
 
-  const openOverlay = useCallback((next) => setPayload(next), []);
+  // The trigger is read here, at the call, because by the time Overlay's own
+  // effects run it has already moved focus onto its Close button.
+  const triggerRef = useRef(null);
+  const openOverlay = useCallback((next) => {
+    triggerRef.current = document.activeElement;
+    setPayload(next);
+  }, []);
   const closeOverlay = useCallback(() => setPayload(null), []);
 
   // Memoised so consumers don't re-render on every provider render.
@@ -50,12 +56,16 @@ export function OverlayProvider({ children }) {
   return (
     <OverlayContext.Provider value={value}>
       {children}
-      <Overlay payload={payload} onClose={closeOverlay} />
+      <Overlay
+        payload={payload}
+        onClose={closeOverlay}
+        triggerRef={triggerRef}
+      />
     </OverlayContext.Provider>
   );
 }
 
-function Overlay({ payload, onClose }) {
+function Overlay({ payload, onClose, triggerRef }) {
   // `payload` clears the instant close is requested, but the exit animation
   // still needs its src for a few hundred ms — so the last payload is held
   // here until the tween finishes. Same mount-through-exit pattern the
@@ -68,7 +78,6 @@ function Overlay({ payload, onClose }) {
   const panelRef = useRef(null);
   const videoRef = useRef(null);
   const closeRef = useRef(null);
-  const lastFocusedRef = useRef(null);
 
   // Adjusted during render rather than in an effect. Setting state in an
   // effect body makes every open cost a second render pass, which
@@ -85,7 +94,7 @@ function Overlay({ payload, onClose }) {
   useEffect(() => {
     if (!isOpen) return;
 
-    lastFocusedRef.current = document.activeElement;
+    const trigger = triggerRef.current;
 
     const onKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -124,9 +133,9 @@ function Overlay({ payload, onClose }) {
       document.body.style.overflow = previousOverflow;
       // Send focus back where it came from, so a keyboard user who opened
       // this from a MediaObject lands on that MediaObject again.
-      lastFocusedRef.current?.focus?.();
+      trigger?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, triggerRef]);
 
   useGSAP(
     () => {

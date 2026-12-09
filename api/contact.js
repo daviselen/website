@@ -1,10 +1,16 @@
 // api/contact.js
 import { Resend } from 'resend';
-import { captureServerException } from "./posthog.js";
+import { captureServerConversion, captureServerException } from "./posthog.js";
 import { renderContactEmail } from "./contactEmail.js";
 import { isKnownTopic, recipientFor } from "./contactRoutes.js";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Built per request, not at load: `new Resend(undefined)` throws, and at module
+// scope that crashes the function before the handler's try/catch can report it.
+// Deploys without the key (previews, local) get a clear 503 instead.
+function getResend() {
+  const key = process.env.RESEND_API_KEY;
+  return key ? new Resend(key) : null;
+}
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -38,6 +44,19 @@ async function handleContact(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const resend = getResend();
+  if (!resend) {
+    // `preview` lets the form say why, on deploys where that's useful. Only
+    // true off production, so the live site never explains its config.
+    const preview = process.env.VERCEL_ENV === 'preview';
+    await captureServerException(
+      new Error('Contact form unavailable: RESEND_API_KEY is not set'),
+    );
+    return res
+      .status(503)
+      .json({ error: 'Email is not configured', code: 'not_configured', preview });
+  }
+
   const clientIp =
     req.headers['x-forwarded-for']?.split(',')[0]?.trim() ||
     req.socket?.remoteAddress ||
@@ -47,7 +66,7 @@ async function handleContact(req, res) {
     return res.status(429).json({ error: 'Too many requests' });
   }
 
-  const { name, email, message, topic } = req.body;
+  const { name, email, message, topic, distinctId } = req.body;
 
   if (!name || !email || !message) {
     return res.status(400).json({ error: 'Missing required fields' });
@@ -80,6 +99,8 @@ async function handleContact(req, res) {
 
   // The SDK returns errors instead of throwing; surface them to the catch.
   if (error) throw new Error(`Resend: ${error.message}`);
+
+  await captureServerConversion(distinctId, knownTopic);
 
   return res.status(200).json({ success: true });
 }

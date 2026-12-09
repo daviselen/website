@@ -31,4 +31,25 @@ async function captureServerException(error) {
   }
 }
 
-export { captureServerException, posthog };
+// Counted on the server so ad blockers can't drop it. `distinctId` is the
+// browser's PostHog ID when it had one; otherwise the event stands alone.
+// No personal data goes in: the form's name, email and message stay in the
+// email only.
+async function captureServerConversion(distinctId, topic) {
+  if (!posthog) return;
+
+  try {
+    await posthog.captureImmediate({
+      distinctId:
+        typeof distinctId === "string" && distinctId.length <= 200
+          ? distinctId
+          : crypto.randomUUID(),
+      event: "contact_form_submitted",
+      properties: { topic, source: "server" },
+    });
+  } catch (captureError) {
+    console.error("PostHog conversion capture failed:", captureError);
+  }
+}
+
+export { captureServerConversion, captureServerException, posthog };

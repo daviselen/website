@@ -14,7 +14,11 @@ export function JobRow({ href, external = false, children }) {
   const handleClick = () => {
     if (isPostHogConfigured) {
       posthog.capture("job_application_started", {
-        application_type: external ? "external" : "contact_form",
+        application_type: external
+          ? "external"
+          : href.startsWith("mailto:")
+            ? "email"
+            : "contact_form",
       });
     }
   };

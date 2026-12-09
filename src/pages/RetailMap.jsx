@@ -72,7 +72,7 @@ const ZOOMS = [
   { id: "zoom_midwest", label: "Mid-West", bounds: [[-104.351149, 33.937557], [-83.784742, 43.05575]] },
 ];
 
-// `className` is the page gutter, not part of the map: the /about/retail-map
+// `className` is the page gutter, not part of the map: the /about/retail-presence-map
 // route renders this at full width and wants the default `mx-8`, while the
 // About-page overlay already sits inside its own width-capped panel and passes
 // "" so the gutter isn't applied twice.

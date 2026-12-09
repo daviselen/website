@@ -1,3 +1,5 @@
+import PageHead, { creativeWorkLd } from "../components/PageHead.jsx";
+import { pageSeo } from "../data/seo.js";
 import HeadingReveal from "../design-system/components/HeadingReveal.jsx";
 import Channel from "../design-system/components/Channel.jsx";
 import MastheadImage from "../design-system/components/MastheadImage.jsx";
@@ -9,11 +11,7 @@ import CTABanner from "../sections/CTABanner.jsx";
 import MoreWork from "../sections/MoreWork.jsx";
 
 const PATH = "/work/lakers-and-toyota-legendary-partners";
-const CANONICAL = `https://www.daviselen.com${PATH}`;
-const TITLE = "Lakers & Toyota: Legendary Partners Since 1976 | Davis Elen";
-const DESCRIPTION =
-  "Davis Elen marks 50 years of the Lakers and Toyota partnership across broadcast, experiential, out-of-home and digital.";
-const SHARE_IMAGE = "https://www.daviselen.com/images/work-legendary-partners-masthead.jpg";
+const { title: TITLE, description: DESCRIPTION, image: SHARE_IMAGE } = pageSeo(PATH);
 
 const MOXY_VIDEO = {
   embed: "https://player.vimeo.com/video/1239670640?autoplay=1",
@@ -25,23 +23,16 @@ const BROADCAST_VIDEO = {
   title: "Broadcast Spot",
 };
 
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "CreativeWork",
+const JSON_LD = creativeWorkLd({
   name: "Lakers & Toyota: Legendary Partners",
   description: DESCRIPTION,
-  url: CANONICAL,
+  path: PATH,
   image: SHARE_IMAGE,
   about: [
     { "@type": "SportsTeam", name: "Los Angeles Lakers" },
     { "@type": "Brand", name: "Toyota" },
   ],
-  creator: {
-    "@type": "Organization",
-    name: "Davis Elen Advertising",
-    url: "https://www.daviselen.com",
-  },
-};
+});
 
 export default function LakersToyota() {
   const { openOverlay } = useOverlay();
@@ -51,18 +42,14 @@ export default function LakersToyota() {
       itemType="https://schema.org/CreativeWork"
       className="flex min-h-screen flex-col gap-0 bg-surface-default pb-1000 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000 lg:pb-1800"
     >
-      <title>{TITLE}</title>
-      <meta name="description" content={DESCRIPTION} />
-      <link rel="canonical" href={CANONICAL} />
-      <meta property="og:type" content="article" />
-      <meta property="og:title" content={TITLE} />
-      <meta property="og:description" content={DESCRIPTION} />
-      <meta property="og:url" content={CANONICAL} />
-      <meta property="og:image" content={SHARE_IMAGE} />
-      <meta name="twitter:card" content="summary_large_image" />
-      <script type="application/ld+json">
-        {JSON.stringify(JSON_LD).replace(/</g, "\\u003c")}
-      </script>
+      <PageHead
+        title={TITLE}
+        description={DESCRIPTION}
+        path={PATH}
+        image={SHARE_IMAGE}
+        type="article"
+        jsonLd={JSON_LD}
+      />
 
       <section id="top">
         <MastheadImage

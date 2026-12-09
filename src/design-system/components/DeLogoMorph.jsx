@@ -9,15 +9,14 @@ import {
   LINE_DELAY,
 } from "../animation.js";
 
-// One-shot header intro, morph variant of <DeLogoIntro />: the full
+// One-shot header intro: the full
 // "DAVISELEN" wordmark (/icons/de-logo-h-stroked.svg, inlined below as JSX so
 // GSAP can target individual letters) plays LEN-out -> AVIS-out -> morph, then
 // crossfades to the real static <DeLogo /> ("DE" monogram,
 // /icons/de-logo-white.svg).
 //
-// Where DeLogoIntro condenses with plain translate/scaleX, this version hands
-// the kept frame/D/E paths to MorphSVGPlugin and lets their outlines interpolate
-// into the monogram's own outlines. Registration lives in ../animation.js — an
+// The kept frame/D/E paths are handed to MorphSVGPlugin, which interpolates
+// their outlines into the monogram's own outlines. Registration lives in ../animation.js — an
 // unregistered plugin doesn't throw, it just makes `morphSVG:` a no-op, so the
 // import of this module is what guarantees the tween does anything.
 //

@@ -48,11 +48,9 @@ import { applyUrl } from "../data/adp.js";
  *   description", don't — that is a product decision, not a cleanup.
  */
 
-const HIRING_ORGANIZATION = {
-  "@type": "Organization",
-  name: "Davis Elen Advertising",
-  url: "https://daviselen.com",
-};
+import { ORGANIZATION } from "../data/site.js";
+
+const HIRING_ORGANIZATION = ORGANIZATION;
 
 // ADP's `workLevelCode.shortName` is ADP's vocabulary ("Regular Full-Time",
 // "Co-op Student Part-Time"), not schema.org's employmentType enum. The

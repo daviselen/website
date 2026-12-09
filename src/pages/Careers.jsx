@@ -6,6 +6,8 @@ import { JobRow, JobPositionField, JobMetaField } from "../design-system/compone
 import JobOpenings from "../sections/JobOpenings.jsx";
 import CTABanner from "../sections/CTABanner.jsx";
 import ListMaskReveal from "../design-system/components/ListMaskReveal.jsx";
+import PageHead from "../components/PageHead.jsx";
+import { pageSeo } from "../data/seo.js";
 
 // "Always Looking" static rows — not real ADP openings (see the section
 // comment below), so they don't share JobOpenings.jsx's data model. Group
@@ -13,9 +15,9 @@ import ListMaskReveal from "../design-system/components/ListMaskReveal.jsx";
 // three copy-pasted JSX blocks before rather than three genuinely different
 // rows.
 const ALWAYS_LOOKING_JOBS = [
-  { href: "/contact?position=copywriter", title: "Copywriter" },
-  { href: "/contact?position=art_director", title: "Art Director" },
-  { href: "/contact?position=production_designer", title: "Production Designer" },
+  { href: "mailto:contact@daviselen.com", title: "Copywriter" },
+  { href: "mailto:contact@daviselen.com", title: "Art Director" },
+  { href: "mailto:contact@daviselen.com", title: "Production Designer" },
 ];
 
 const benefits = [
@@ -41,6 +43,7 @@ export default function Careers() {
     <main
       className="flex min-h-screen flex-col gap-0 bg-surface-default light:bg-neutral-0 pb-1000 sm:pb-1200 md:pb-1400 lg:pb-1800 font-narrow font-light text-neutral-0 light:text-neutral-1000"
     >
+      <PageHead {...pageSeo("/careers")} />
       <section id="top">
         <MastheadImage src="/images/careers-masthead.jpg" alt="Join the Team" title={`Join \nthe Team`} />
         <div className="px-300 lg:px-8">
@@ -71,7 +74,7 @@ export default function Careers() {
         <ul className="flex flex-col">
           {ALWAYS_LOOKING_JOBS.map((job) => (
             <JobRow
-              key={job.href}
+              key={job.title}
               href={job.href}
             >
               <JobPositionField value={job.title} />

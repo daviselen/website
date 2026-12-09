@@ -1,6 +1,5 @@
 import React, { lazy, Suspense, useEffect } from "react";
 import ReactDOM from "react-dom/client";
-import { PostHogErrorBoundary, PostHogProvider } from "posthog-js/react";
 import {
   createBrowserRouter,
   RouterProvider,
@@ -15,10 +14,16 @@ import {
   registerRouter,
 } from "./lib/chunkRecovery.js";
 import "./lib/restoreScroll.js";
-import posthog, { isPostHogConfigured } from "./lib/posthog.js";
+import { initGoogleTags } from "./lib/googleTags.js";
+import posthog, {
+  initPostHogWhenIdle,
+  isPostHogConfigured,
+} from "./lib/posthog.js";
 import { holdSite, releaseSite, skipPreloader } from "./lib/siteReady.js";
 import HomePage from "./pages/HomePage";
 import NotFound from "./pages/NotFound";
+import PageHead from "./components/PageHead";
+import { pageSeo } from "./data/seo.js";
 
 const RetailMap = lazy(() => import("./pages/RetailMap"));
 // Route-split: pulls in @contentful/rich-text-react-renderer and every
@@ -58,6 +63,21 @@ function RootErrorBoundary() {
   return <ErrorPage />;
 }
 
+// Replaces posthog-js/react's PostHogErrorBoundary, which would pull the whole
+// SDK into the entry bundle. Reports through the lazy facade in lib/posthog.js.
+class AppErrorBoundary extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error) {
+    if (isPostHogConfigured) posthog.captureException(error);
+  }
+  render() {
+    return this.state.failed ? <ErrorPage /> : this.props.children;
+  }
+}
+
 // Pair with $pageview: pageviews without app_mounted are failed boots.
 function AppMounted() {
   useEffect(() => {
@@ -86,8 +106,10 @@ const router = createBrowserRouter([
             lazy: () => import("./pages/About").then(lazyPage),
           },
           {
-            path: "/about/retail-map",
+            path: "/about/retail-presence-map",
             element: (
+              <>
+              <PageHead {...pageSeo("/about/retail-presence-map")} />
               <Suspense
                 fallback={
                   <div
@@ -100,6 +122,7 @@ const router = createBrowserRouter([
               >
                 <RetailMap />
               </Suspense>
+              </>
             ),
           },
           {
@@ -119,6 +142,10 @@ const router = createBrowserRouter([
             lazy: () => import("./pages/LakersToyota").then(lazyPage),
           },
           {
+            path: "/work/public-relations",
+            lazy: () => import("./pages/PublicRelations").then(lazyPage),
+          },
+          {
             path: "/work/super-snorkel-tours",
             lazy: () => import("./pages/BodyGlove").then(lazyPage),
           },
@@ -129,6 +156,10 @@ const router = createBrowserRouter([
           {
             path: "/work/dice-branding",
             lazy: () => import("./pages/Dice").then(lazyPage),
+          },
+          {
+            path: "/de-tuesdays",
+            lazy: () => import("./pages/DeTuesdays").then(lazyPage),
           },
           {
             path: "/privacy-policy",
@@ -179,13 +210,20 @@ if (import.meta.env.VITE_IMAGE_DERIVATIVES === true) {
 if (skipPreloader) releaseSite();
 else holdSite();
 
+// Static head tags written for scrapers (index.html, scripts/prerender-meta.mjs).
+// React is about to render the real ones through <PageHead>; leaving these
+// would put a second <title> ahead of it in the document.
+document.head.querySelectorAll("[data-prerender]").forEach((node) => node.remove());
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <PostHogProvider client={posthog}>
-      <PostHogErrorBoundary fallback={<ErrorPage />}>
-        <RouterProvider router={router} />
-        <AppMounted />
-      </PostHogErrorBoundary>
-    </PostHogProvider>
+    <AppErrorBoundary>
+      <RouterProvider router={router} />
+      <AppMounted />
+    </AppErrorBoundary>
   </React.StrictMode>,
 );
+
+initPostHogWhenIdle();
+if (document.readyState === "complete") initGoogleTags();
+else window.addEventListener("load", initGoogleTags, { once: true });

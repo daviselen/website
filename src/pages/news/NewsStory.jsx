@@ -20,6 +20,9 @@
 // page in a transformed, overflow-hidden scroller that sticky can't see past.
 // Below lg the column stays in flow, as in the frame.
 import { useRef } from "react";
+import JsonLd from "../../components/JsonLd.jsx";
+import { absoluteUrl } from "../../components/PageHead.jsx";
+import { ORGANIZATION } from "../../data/site.js";
 import StyledButton from "../../design-system/components/Button";
 import Card from "../../design-system/components/Card";
 import HeadingReveal from "../../design-system/components/HeadingReveal";
@@ -76,9 +79,9 @@ export default function NewsStory({ article }) {
     headline: content.title,
     description: content.description,
     datePublished: content.pubDate?.toISOString(),
-    image: content.heroImageUrl ? `https://www.daviselen.com${content.heroImageUrl}` : undefined,
-    url: `https://www.daviselen.com/news/${slug}`,
-    publisher: { "@type": "Organization", name: "Davis Elen Advertising", url: "https://www.daviselen.com" },
+    image: content.heroImageUrl ? absoluteUrl(content.heroImageUrl) : undefined,
+    url: absoluteUrl(`/news/${slug}`),
+    publisher: ORGANIZATION,
   };
   const moreNews = newsHighlights
     .filter((item) => item.slug !== slug)
@@ -88,11 +91,7 @@ export default function NewsStory({ article }) {
     <article id="news-story" className="mb-1600 lg:mb-3000">
       <title>{metaTitle ?? title}</title>
       {description && <meta name="description" content={description} />}
-      {jsonLd && (
-        <script type="application/ld+json">
-          {JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
-        </script>
-      )}
+      {jsonLd && <JsonLd data={jsonLd} />}
       {heroImageUrl && (
         <MastheadImage
           src={heroImageUrl}

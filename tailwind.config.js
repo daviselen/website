@@ -168,13 +168,21 @@ export default {
       borderRadius: {
         md: "8px", // Border/Radius/md — every card/image corner on the page
       },
-      // Not a Figma token: the Contact masthead video's frame ratio (1756×720).
+      // Not a Figma token: the frame shared by the Contact and Dice masthead videos.
+      // The Contact clip is 1756×720 and the Dice clip 1792×720, so the 1853×747
+      // ratio below crops them slightly (`object-cover`).
       aspectRatio: {
         "contact-masthead": "1853 / 747",
+        // Not a Figma token: the home masthead video (1920 x 812). Desktop
+        // sizes the frame by height (0.4229 of the width); phones use this
+        // ratio so the clip isn't cropped to a portrait box.
+        "home-masthead": "1920 / 812",
         // Not a Figma token: the News story hero frame (1792 x 720), so the
         // hero reserves its height before the image arrives.
         "news-hero": "1792 / 720",
         "image-card": "8 / 9",
+        // Not a Figma token: DE Tuesdays posters are tabloid (11 x 17) prints.
+        poster: "11 / 17",
         // Home mobile frame (402): image crops read off the Figma cards at
         // 354px wide — Proof 257.33, Inside Out 252.65, News 321.67 — and the
         // masthead media (354 x 443).
