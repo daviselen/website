@@ -1,6 +1,6 @@
 // Privacy policy copy, migrated from the WordPress page. Edit the copy here;
 // PrivacyPolicy.jsx only lays it out.
-export const PRIVACY_LAST_UPDATED = "October 15, 2021";
+export const PRIVACY_LAST_UPDATED = "December 9, 2026";
 
 export const PRIVACY_BLOCKS = [
   {
@@ -280,8 +280,18 @@ export const PRIVACY_BLOCKS = [
   {
     "type": "list",
     "items": [
-      "Google Analytics Google Analytics is a web analytics service offered by Google that tracks and reports website traffic. Google uses the data collected to track and monitor the use of our Service. This data is shared with other Google services. Google may use the collected data to contextualize and personalize the ads of its own advertising network. You can opt-out of having made your activity on the Service available to Google Analytics by installing the Google Analytics opt-out browser add-on. The add-on prevents the Google Analytics JavaScript (ga.js, analytics.js and dc.js) from sharing information with Google Analytics about visits activity. For more information on the privacy practices of Google, please visit the Google Privacy & Terms web page: https://policies.google.com/privacy"
+      "Google Analytics Google Analytics is a web analytics service offered by Google that tracks and reports website traffic. Google uses the data collected to track and monitor the use of our Service. This data is shared with other Google services. Google may use the collected data to contextualize and personalize the ads of its own advertising network. You can opt-out of having made your activity on the Service available to Google Analytics by installing the Google Analytics opt-out browser add-on. The add-on prevents the Google Analytics JavaScript (ga.js, analytics.js and dc.js) from sharing information with Google Analytics about visits activity. For more information on the privacy practices of Google, please visit the Google Privacy & Terms web page: https://policies.google.com/privacy",
+      "Google Tag Manager Google Tag Manager is a tag management service offered by Google that we use to load and manage the analytics tags on our Service. Google Tag Manager itself does not collect personal information, but the tags it loads may. For more information, please visit https://policies.google.com/privacy",
+      "PostHog PostHog is a product analytics service that we use to understand how visitors use our Service: which pages are viewed, what is clicked, how long visits last, and where errors occur. It may also record anonymised sessions showing how a page is used, with form fields masked. This data is processed on our behalf and is not used to advertise to You or sold to third parties. For more information, please visit https://posthog.com/privacy"
     ]
+  },
+  {
+    "type": "p",
+    "text": "For visitors in the United States and most other countries, our analytics services use cookies and similar technologies so that we can recognise returning visitors. For visitors in the European Economic Area, the United Kingdom and Switzerland, we only use these cookies and load Google Analytics and Google Tag Manager if You accept in the cookie banner; otherwise each visit is counted separately and no analytics cookies are set. You can change Your choice at any time using the “Cookie settings” link in the footer of our website. We do not use cookies for advertising."
+  },
+  {
+    "type": "p",
+    "text": "When You submit our contact form, we record in our analytics that a submission occurred and the topic You chose. Your name, email address and message are used only to reply to You and are not sent to our analytics services."
   },
   {
     "type": "heading",

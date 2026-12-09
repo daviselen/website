@@ -1,6 +1,6 @@
 // api/contact.js
 import { Resend } from 'resend';
-import { captureServerException } from "./posthog.js";
+import { captureServerConversion, captureServerException } from "./posthog.js";
 import { renderContactEmail } from "./contactEmail.js";
 import { isKnownTopic, recipientFor } from "./contactRoutes.js";
 
@@ -66,7 +66,7 @@ async function handleContact(req, res) {
     return res.status(429).json({ error: 'Too many requests' });
   }
 
-  const { name, email, message, topic } = req.body;
+  const { name, email, message, topic, distinctId } = req.body;
 
   if (!name || !email || !message) {
     return res.status(400).json({ error: 'Missing required fields' });
@@ -99,6 +99,8 @@ async function handleContact(req, res) {
 
   // The SDK returns errors instead of throwing; surface them to the catch.
   if (error) throw new Error(`Resend: ${error.message}`);
+
+  await captureServerConversion(distinctId, knownTopic);
 
   return res.status(200).json({ success: true });
 }

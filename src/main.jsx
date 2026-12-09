@@ -14,6 +14,7 @@ import {
   registerRouter,
 } from "./lib/chunkRecovery.js";
 import "./lib/restoreScroll.js";
+import { initGoogleTags } from "./lib/googleTags.js";
 import posthog, {
   initPostHogWhenIdle,
   isPostHogConfigured,
@@ -224,3 +225,5 @@ ReactDOM.createRoot(document.getElementById("root")).render(
 );
 
 initPostHogWhenIdle();
+if (document.readyState === "complete") initGoogleTags();
+else window.addEventListener("load", initGoogleTags, { once: true });

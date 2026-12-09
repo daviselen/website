@@ -17,6 +17,7 @@ import { OverlayProvider } from "../design-system/components/Overlay.jsx";
 import NavBarAlt from "../sections/NavBarAlt";
 import Footer from "../sections/Footer";
 import SitePreloader from "./SitePreloader.jsx";
+import ConsentBanner from "./ConsentBanner.jsx";
 import { skipPreloader } from "../lib/siteReady.js";
 
 const FADE_DURATION = 0.5;
@@ -256,6 +257,7 @@ export default function PageTransition() {
       />
 
       {preloading && <SitePreloader onDone={finishPreload} />}
+      <ConsentBanner ready={!preloading} />
     </div>
   );
 }

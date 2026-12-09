@@ -20,6 +20,7 @@
 import { useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import useMediaQuery from "../lib/useMediaQuery.js";
+import { reopenBanner, useConsent } from "../lib/consent.js";
 import { CONTACT_EMAIL, PHONE, SOCIAL_LINKS as social } from "../data/site.js";
 import DeLogo from "../design-system/components/DeLogo.jsx";
 import ThemeToggle from "../design-system/components/ThemeToggle.jsx";
@@ -84,6 +85,7 @@ const MD_QUERY = "(min-width: 768px)";
 
 export default function Footer() {
   const footerRef = useRef(null);
+  const consent = useConsent();
   const { pathname } = useLocation();
   const backToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
   const wide = useMediaQuery(WIDE_QUERY);
@@ -334,6 +336,16 @@ export default function Footer() {
           <div className="hidden">
             <MotionToggle />
           </div>
+          {/* Only for visitors where consent applies (see lib/consent.js). */}
+          {consent.region === "required" && (
+            <button
+              type="button"
+              onClick={reopenBanner}
+              className={`${navLinkClass} whitespace-nowrap`}
+            >
+              Cookie settings
+            </button>
+          )}
         </div>
         </div>
       </div>

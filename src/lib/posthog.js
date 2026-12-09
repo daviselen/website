@@ -1,3 +1,5 @@
+import { onConsentChange, persistenceAllowed } from "./consent.js";
+
 const posthogKey = import.meta.env.VITE_POSTHOG_KEY;
 const posthogHost = import.meta.env.VITE_POSTHOG_HOST;
 const missingVariable = !posthogKey
@@ -55,7 +57,7 @@ function readInternalFlag() {
 }
 
 consumeInternalParam();
-const isInternalUser = readInternalFlag();
+export const isInternalUser = readInternalFlag();
 
 // posthog-js is ~340 KB raw (~108 KB gzip), about half of the entry bundle, and
 // nothing on screen depends on it. So it is not imported statically: this
@@ -72,6 +74,8 @@ const call = (fn) => {
 
 const posthog = {
   capture: (...args) => call((c) => c.capture(...args)),
+  // Null until the SDK has loaded (or if it never does, e.g. ad blockers).
+  distinctId: () => client?.get_distinct_id() ?? null,
   captureException: (...args) => call((c) => c.captureException(...args)),
   logger: {
     info: (...args) => call((c) => c.logger.info(...args)),
@@ -101,9 +105,13 @@ function bufferEarlyErrors() {
 }
 
 async function loadPostHog() {
-  const { default: sdk } = await import("posthog-js");
+  const [{ default: sdk }, persist] = await Promise.all([
+    import("posthog-js"),
+    persistenceAllowed(),
+  ]);
   sdk.init(posthogKey, {
     api_host: posthogHost,
+    persistence: persist ? "localStorage+cookie" : "memory",
     defaults: "2026-05-30",
     capture_exceptions: {
       capture_unhandled_errors: true,
@@ -131,6 +139,13 @@ async function loadPostHog() {
     },
   });
   client = sdk;
+  // A choice made after init (banner, or the footer link later) switches
+  // storage in place; declining also drops the stored ID and starts a fresh
+  // anonymous one.
+  onConsentChange((granted) => {
+    sdk.set_config({ persistence: granted ? "localStorage+cookie" : "memory" });
+    if (!granted) sdk.reset();
+  });
   const pending = queue;
   queue = [];
   pending.forEach((fn) => fn(sdk));

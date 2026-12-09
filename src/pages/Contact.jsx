@@ -13,7 +13,7 @@ import LocationRow from "../design-system/components/LocationRow.jsx";
 import JsonLd from "../components/JsonLd.jsx";
 import PageHead, { absoluteUrl } from "../components/PageHead.jsx";
 import { CONTACT_EMAIL, CONTACT_TOPICS, OFFICE_COORDINATES, PHONE } from "../data/site.js";
-import posthog, { isPostHogConfigured } from "../lib/posthog.js";
+import posthog from "../lib/posthog.js";
 import posthogLogger from "../lib/posthog-logs.js";
 import { pageSeo } from "../data/seo.js";
 
@@ -185,6 +185,8 @@ export default function Contact() {
           email: data.get("email"),
           message: data.get("message"),
           topic: data.get("topic"),
+          // Lets the server-side conversion join this visitor's session.
+          distinctId: posthog.distinctId(),
         }),
       });
       if (!res.ok) {
@@ -200,9 +202,8 @@ export default function Contact() {
         );
         return;
       }
-      if (isPostHogConfigured) {
-        posthog.capture("contact_form_submitted");
-      }
+      // contact_form_submitted is captured server-side in api/contact.js, so
+      // ad blockers can't drop the conversion.
       posthogLogger.info("contact_form_submission_succeeded");
       setStatus("success");
     } catch {
