@@ -76,7 +76,6 @@ export default function LakersToyota() {
         titleSize="xlarge"
         title="Broadcast Spot"
         subhead="RUNTIME :30"
-        text="Lorem ipsum dolor sit amet consectetur adipiscing elit quisque faucibus ex sapien vitae pellentesque sem placerat in id cursus."
         imgSrc="/images/work-legendary-partners-thumbnail-1.jpg"
         imgAlt="Lakers and Toyota 50th anniversary broadcast spot"
         onClick={() => openOverlay(BROADCAST_VIDEO)}
@@ -94,7 +93,6 @@ export default function LakersToyota() {
         titleSize="large"
         title={`The Moxy \nDowntown LA`}
         subhead="RUNTIME :30"
-        text="Lorem ipsum dolor sit amet consectetur adipiscing elit quisque faucibus ex sapien vitae pellentesque sem placerat in id cursus."
         imgSrc="/images/work-lakers-toyota-spot-2.jpg"
         imgAlt="A gold 3D Toyota logo billboard above a downtown Los Angeles building"
         onClick={() => openOverlay(MOXY_VIDEO)}
