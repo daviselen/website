@@ -523,7 +523,7 @@ export default function About() {
             leftClassName="md:col-span-6 md:col-start-1"
             rightClassName="md:col-span-6 md:col-start-7"
             left="Davis Elen has been in business since 1948 and independent every single day of it. No holding company, no parent, nobody upstairs to run it past. That isn't nostalgia. It's just how we like to work."
-            right="We make advertising that has a job to do. Move product off a shelf. Get a car onto a lot. Put a person in a store. The constraint is the whole point. Give us a real budget, a real deadline and a real strategy and we'll show you what happens inside the box."
+            right="We make advertising that has a job to do. Move product off a shelf. Get a car onto a lot. Put a person in a store. Give us a real budget, a real deadline and a real strategy and we'll show you what happens inside the box."
           />
         </div>
       </section>
