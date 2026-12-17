@@ -132,6 +132,12 @@ const PAGES = {
     source: "/images/work-bgc-masthead.jpg",
     type: "article",
   },
+  "/work/public-relations": {
+    title: "Consumer PR & Brand Management | Davis Elen",
+    description:
+      "Davis Elen pairs a traditional PR foundation with digital-first storytelling: media relations, crisis management, influencer partnerships and purposeful work.",
+    source: "/images/public-relations-masthead.jpg",
+  },
   "/de-tuesdays": {
     title: "DE Tuesdays | Davis Elen",
     description:
@@ -144,6 +150,32 @@ const PAGES = {
 function clip(text, max = 160) {
   if (text.length <= max) return text;
   return `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
+}
+
+// Contentful rich text: the first paragraph line long enough to be a sentence,
+// with any press-release dateline ("LOS ANGELES (May 1, 2019) –") dropped,
+// clipped to a snippet. Fallback for news articles with no description field.
+// The migrated text lost the spaces around hyperlinks, so children join with
+// one, and newline text nodes mark line breaks inside a paragraph.
+const MIN_EXCERPT = 40;
+const DATELINE =
+  /^[A-Z][A-Z .,]+(?:,? [A-Za-z.]+\.)?\s*\(?[^–—)]{0,30}\)?\s*[–—]\s*(?:[A-Z][a-z]+ \d{1,2}, \d{4}\s*[–—]\s*)?/;
+const nodeText = (node) =>
+  node.value ?? (node.content ?? []).map(nodeText).join(" ");
+export function articleExcerpt(doc) {
+  for (const node of doc?.content ?? []) {
+    if (node.nodeType !== "paragraph") continue;
+    const lines = nodeText(node)
+      .replace(/[\u200b-\u200d\ufeff]/g, "")
+      .replace(/[^\S\n]+/g, " ")
+      .replace(/ ([.,;:!?)”]|’(?=(?:s|t|re|ve|ll|d|m)\b))/g, "$1")
+      .split(/\s*\n\s*/);
+    for (const line of lines) {
+      const text = line.trim().replace(DATELINE, "");
+      if (text.length >= MIN_EXCERPT) return clip(text);
+    }
+  }
+  return "";
 }
 
 // The generic /work/:slug pages. Their share image is the portfolio card's
