@@ -286,11 +286,26 @@ export default function PortfolioGrid() {
   }, [animated]);
 
   const handleGestureStart = (event) => {
+    const now = performance.now();
     gestureRef.current = {
       x: event.clientX,
       y: event.clientY,
-      wasScrolling: performance.now() - lastScrollRef.current < FLING_MS,
+      startedAt: now,
+      moved: false,
+      wasScrolling: now - lastScrollRef.current < FLING_MS,
     };
+  };
+
+  // Measured from pointermove/up, not the click: iOS Safari can report the
+  // click at the touch-down point, which reads a swipe as a 0px tap.
+  const handleGestureMove = (event) => {
+    const gesture = gestureRef.current;
+    if (
+      gesture &&
+      Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >
+        TAP_SLOP
+    )
+      gesture.moved = true;
   };
 
   const handleClickCapture = (event) => {
@@ -298,10 +313,9 @@ export default function PortfolioGrid() {
     gestureRef.current = null;
     // detail 0 = keyboard activation, never a gesture.
     if (!gesture || event.detail === 0) return;
-    const moved =
-      Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >
-      TAP_SLOP;
-    if (moved || gesture.wasScrolling) {
+    // Anything scrolled since touch-down means this was a swipe.
+    const scrolledDuring = lastScrollRef.current > gesture.startedAt;
+    if (gesture.moved || scrolledDuring || gesture.wasScrolling) {
       event.preventDefault();
       event.stopPropagation();
     }
@@ -339,9 +353,10 @@ export default function PortfolioGrid() {
         role={animated ? undefined : "region"}
         aria-label={animated ? undefined : "Selected work"}
         tabIndex={animated ? undefined : 0}
-        onPointerMove={animated ? handlePointerMove : undefined}
+        onPointerMove={animated ? handlePointerMove : handleGestureMove}
         onPointerLeave={animated ? handlePointerLeave : undefined}
         onPointerDown={animated ? undefined : handleGestureStart}
+        onPointerUp={animated ? undefined : handleGestureMove}
         onClickCapture={animated ? undefined : handleClickCapture}
         // pointercancel covers the browser taking the pointer away mid-hover
         // (a drag starting, the OS stealing focus) and never sending the leave
