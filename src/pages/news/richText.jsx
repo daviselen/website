@@ -2,6 +2,7 @@ import { Children, useMemo } from "react";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import { BLOCKS, INLINES } from "@contentful/rich-text-types";
 import manifest from "../../data/news/manifest.json";
+import { articleExcerpt } from "../../data/seo.js";
 
 // Shared by every article layout (archive and NEWS STORY): field extraction,
 // asset resolution and the rich-text body renderer. A layout only owns its
@@ -281,7 +282,7 @@ export function useArticleContent(article) {
 
   return {
     title: fields.title?.[LOCALE] || "",
-    description: fields.description?.[LOCALE] || "",
+    description: fields.description?.[LOCALE] || articleExcerpt(body),
     // External URL for the work itself (NEWS STORY's "View the work" button).
     link: fields.link?.[LOCALE] || "",
     publishedAt,

@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import PageHead, { absoluteUrl } from "../components/PageHead.jsx";
+import { pageSeo } from "../data/seo.js";
 import { ORGANIZATION } from "../data/site.js";
 import { useStaggerReveal } from "../design-system/animation.js";
 import MastheadImage from "../design-system/components/MastheadImage";
@@ -32,10 +33,7 @@ const pillars = [
 }));
 
 const PATH = "/work/public-relations";
-const TITLE = "Consumer PR & Brand Management | Davis Elen";
-const DESCRIPTION =
-  "Davis Elen pairs a traditional PR foundation with modern, digital-first storytelling: media relations, crisis management, influencer partnerships and purpose-driven engagement.";
-const SHARE_IMAGE = "/images/social-media-masthead.jpg";
+const SEO = pageSeo(PATH);
 
 // schema.org Service: what we offer, with the three pillars as its offers.
 const JSON_LD = {
@@ -43,9 +41,9 @@ const JSON_LD = {
   "@type": "Service",
   name: "Consumer PR & Brand Management",
   serviceType: "Public relations",
-  description: DESCRIPTION,
+  description: SEO.description,
   url: absoluteUrl(PATH),
-  image: absoluteUrl(SHARE_IMAGE),
+  image: absoluteUrl(SEO.image),
   provider: ORGANIZATION,
   hasOfferCatalog: {
     "@type": "OfferCatalog",
@@ -63,13 +61,7 @@ export default function PublicRelations() {
 
   return (
     <main className="flex min-h-screen flex-col gap-0 bg-surface-default pb-3000 font-narrow font-light text-neutral-0 light:bg-neutral-0 light:text-neutral-1000">
-      <PageHead
-        title={TITLE}
-        description={DESCRIPTION}
-        path={PATH}
-        image={SHARE_IMAGE}
-        jsonLd={JSON_LD}
-      />
+      <PageHead {...SEO} jsonLd={JSON_LD} />
       <section id="top">
         <MastheadImage
           src="/images/public-relations-masthead.jpg"
