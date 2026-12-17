@@ -72,6 +72,14 @@ const GUTTER = 32;
 // `animated` below), which is what touch, keyboard and assistive tech drive.
 const ANIMATED_QUERY = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 
+// A touch that travels further than this (px) between down and up was a
+// swipe, not a tap. Flickity uses 3px for mouse drags; fingers jitter more.
+const TAP_SLOP = 10;
+
+// A touch that lands within this many ms of a scroll event is stopping a
+// fling, not choosing a card.
+const FLING_MS = 120;
+
 function shouldAnimate() {
   if (typeof window === "undefined") return false;
   return window.matchMedia(ANIMATED_QUERY).matches && !prefersReducedMotion();
@@ -259,6 +267,46 @@ export default function PortfolioGrid() {
     targetSpeedRef.current = 0;
   };
 
+  // Touch: drop a click that ends a swipe or stops a fling, as Flickity does
+  // (shop.lively.com). normalizeScroll drives touch scrolling in JS, so the
+  // browser no longer swallows those taps itself, and every card is a link.
+  const gestureRef = useRef(null);
+  const lastScrollRef = useRef(0);
+
+  useEffect(() => {
+    if (animated) return undefined;
+    // Capture: scroll does not bubble, and this has to see both the page and
+    // the strip's own horizontal scroll.
+    const onScroll = () => {
+      lastScrollRef.current = performance.now();
+    };
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () =>
+      document.removeEventListener("scroll", onScroll, { capture: true });
+  }, [animated]);
+
+  const handleGestureStart = (event) => {
+    gestureRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      wasScrolling: performance.now() - lastScrollRef.current < FLING_MS,
+    };
+  };
+
+  const handleClickCapture = (event) => {
+    const gesture = gestureRef.current;
+    gestureRef.current = null;
+    // detail 0 = keyboard activation, never a gesture.
+    if (!gesture || event.detail === 0) return;
+    const moved =
+      Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >
+      TAP_SLOP;
+    if (moved || gesture.wasScrolling) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+
   // Decorative loop copies exist only in the animated strip.
   const visibleCopies = animated ? copies : 1;
 
@@ -293,6 +341,8 @@ export default function PortfolioGrid() {
         tabIndex={animated ? undefined : 0}
         onPointerMove={animated ? handlePointerMove : undefined}
         onPointerLeave={animated ? handlePointerLeave : undefined}
+        onPointerDown={animated ? undefined : handleGestureStart}
+        onClickCapture={animated ? undefined : handleClickCapture}
         // pointercancel covers the browser taking the pointer away mid-hover
         // (a drag starting, the OS stealing focus) and never sending the leave
         // that would otherwise stop the strip.
