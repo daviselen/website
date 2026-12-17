@@ -80,6 +80,10 @@ const TAP_SLOP = 10;
 // fling, not choosing a card.
 const FLING_MS = 120;
 
+// How long after a touch ends a click still belongs to it. Covers the
+// browser's own click and normalizeScroll's late synthetic one (80ms).
+const CLICK_AFTER_MS = 600;
+
 function shouldAnimate() {
   if (typeof window === "undefined") return false;
   return window.matchMedia(ANIMATED_QUERY).matches && !prefersReducedMotion();
@@ -308,12 +312,31 @@ export default function PortfolioGrid() {
       gesture.moved = true;
   };
 
+  const handleGestureEnd = (event) => {
+    handleGestureMove(event);
+    if (gestureRef.current) gestureRef.current.endedAt = performance.now();
+  };
+
+  // The browser took the touch over to pan the strip natively: a swipe.
+  const handleGestureCancel = () => {
+    if (!gestureRef.current) return;
+    gestureRef.current.moved = true;
+    gestureRef.current.endedAt = performance.now();
+  };
+
   const handleClickCapture = (event) => {
     const gesture = gestureRef.current;
-    gestureRef.current = null;
-    // detail 0 = keyboard activation, never a gesture.
-    if (!gesture || event.detail === 0) return;
-    // Anything scrolled since touch-down means this was a swipe.
+    // No touch just ended, so this click came from the keyboard (or from
+    // anything else that isn't a finger): let it through.
+    if (
+      !gesture ||
+      performance.now() - (gesture.endedAt ?? gesture.startedAt) >
+        CLICK_AFTER_MS
+    )
+      return;
+    // Kept, not cleared, after a click: normalizeScroll also fires its own
+    // element.click() 80ms after release (detail 0, like a keyboard click), and
+    // that second click has to be judged by the same touch.
     const scrolledDuring = lastScrollRef.current > gesture.startedAt;
     if (gesture.moved || scrolledDuring || gesture.wasScrolling) {
       event.preventDefault();
@@ -356,12 +379,12 @@ export default function PortfolioGrid() {
         onPointerMove={animated ? handlePointerMove : handleGestureMove}
         onPointerLeave={animated ? handlePointerLeave : undefined}
         onPointerDown={animated ? undefined : handleGestureStart}
-        onPointerUp={animated ? undefined : handleGestureMove}
+        onPointerUp={animated ? undefined : handleGestureEnd}
         onClickCapture={animated ? undefined : handleClickCapture}
         // pointercancel covers the browser taking the pointer away mid-hover
         // (a drag starting, the OS stealing focus) and never sending the leave
         // that would otherwise stop the strip.
-        onPointerCancel={animated ? handlePointerLeave : undefined}
+        onPointerCancel={animated ? handlePointerLeave : handleGestureCancel}
       >
         {/* The strip. Padded only in the static scroller: the looping version
             gets its left gutter from the resting offset instead, because a
