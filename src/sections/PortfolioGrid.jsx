@@ -72,6 +72,18 @@ const GUTTER = 32;
 // `animated` below), which is what touch, keyboard and assistive tech drive.
 const ANIMATED_QUERY = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 
+// A touch that travels further than this (px) between down and up was a
+// swipe, not a tap. Flickity uses 3px for mouse drags; fingers jitter more.
+const TAP_SLOP = 10;
+
+// A touch that lands within this many ms of a scroll event is stopping a
+// fling, not choosing a card.
+const FLING_MS = 120;
+
+// How long after a touch ends a click still belongs to it. Covers the
+// browser's own click and normalizeScroll's late synthetic one (80ms).
+const CLICK_AFTER_MS = 600;
+
 function shouldAnimate() {
   if (typeof window === "undefined") return false;
   return window.matchMedia(ANIMATED_QUERY).matches && !prefersReducedMotion();
@@ -259,6 +271,79 @@ export default function PortfolioGrid() {
     targetSpeedRef.current = 0;
   };
 
+  // Touch: drop a click that ends a swipe or stops a fling, as Flickity does
+  // (shop.lively.com). normalizeScroll drives touch scrolling in JS, so the
+  // browser no longer swallows those taps itself, and every card is a link.
+  const gestureRef = useRef(null);
+  const lastScrollRef = useRef(0);
+
+  useEffect(() => {
+    if (animated) return undefined;
+    // Capture: scroll does not bubble, and this has to see both the page and
+    // the strip's own horizontal scroll.
+    const onScroll = () => {
+      lastScrollRef.current = performance.now();
+    };
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () =>
+      document.removeEventListener("scroll", onScroll, { capture: true });
+  }, [animated]);
+
+  const handleGestureStart = (event) => {
+    const now = performance.now();
+    gestureRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      startedAt: now,
+      moved: false,
+      wasScrolling: now - lastScrollRef.current < FLING_MS,
+    };
+  };
+
+  // Measured from pointermove/up, not the click: iOS Safari can report the
+  // click at the touch-down point, which reads a swipe as a 0px tap.
+  const handleGestureMove = (event) => {
+    const gesture = gestureRef.current;
+    if (
+      gesture &&
+      Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >
+        TAP_SLOP
+    )
+      gesture.moved = true;
+  };
+
+  const handleGestureEnd = (event) => {
+    handleGestureMove(event);
+    if (gestureRef.current) gestureRef.current.endedAt = performance.now();
+  };
+
+  // The browser took the touch over to pan the strip natively: a swipe.
+  const handleGestureCancel = () => {
+    if (!gestureRef.current) return;
+    gestureRef.current.moved = true;
+    gestureRef.current.endedAt = performance.now();
+  };
+
+  const handleClickCapture = (event) => {
+    const gesture = gestureRef.current;
+    // No touch just ended, so this click came from the keyboard (or from
+    // anything else that isn't a finger): let it through.
+    if (
+      !gesture ||
+      performance.now() - (gesture.endedAt ?? gesture.startedAt) >
+        CLICK_AFTER_MS
+    )
+      return;
+    // Kept, not cleared, after a click: normalizeScroll also fires its own
+    // element.click() 80ms after release (detail 0, like a keyboard click), and
+    // that second click has to be judged by the same touch.
+    const scrolledDuring = lastScrollRef.current > gesture.startedAt;
+    if (gesture.moved || scrolledDuring || gesture.wasScrolling) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+
   // Decorative loop copies exist only in the animated strip.
   const visibleCopies = animated ? copies : 1;
 
@@ -291,12 +376,15 @@ export default function PortfolioGrid() {
         role={animated ? undefined : "region"}
         aria-label={animated ? undefined : "Selected work"}
         tabIndex={animated ? undefined : 0}
-        onPointerMove={animated ? handlePointerMove : undefined}
+        onPointerMove={animated ? handlePointerMove : handleGestureMove}
         onPointerLeave={animated ? handlePointerLeave : undefined}
+        onPointerDown={animated ? undefined : handleGestureStart}
+        onPointerUp={animated ? undefined : handleGestureEnd}
+        onClickCapture={animated ? undefined : handleClickCapture}
         // pointercancel covers the browser taking the pointer away mid-hover
         // (a drag starting, the OS stealing focus) and never sending the leave
         // that would otherwise stop the strip.
-        onPointerCancel={animated ? handlePointerLeave : undefined}
+        onPointerCancel={animated ? handlePointerLeave : handleGestureCancel}
       >
         {/* The strip. Padded only in the static scroller: the looping version
             gets its left gutter from the resting offset instead, because a

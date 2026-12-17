@@ -57,7 +57,9 @@ function readInternalFlag() {
 }
 
 consumeInternalParam();
-export const isInternalUser = readInternalFlag();
+// The dev deploy is only ever visited by the team.
+export const isInternalUser =
+  readInternalFlag() || window.location.hostname === "dev.daviselen.com";
 
 // posthog-js is ~340 KB raw (~108 KB gzip), about half of the entry bundle, and
 // nothing on screen depends on it. So it is not imported statically: this

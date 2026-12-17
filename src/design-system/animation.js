@@ -199,7 +199,16 @@ export function useSmoothScroll() {
         // the normalizer swallows every wheel event, so a nested scroller
         // (the home work-samples strip) can't be moved by a trackpad swipe, a
         // horizontal wheel or Shift+wheel — only by touch.
-        normalizeScroll: { debounce: true, content: false, allowNestedScroll: true },
+        //
+        // Not on touch-only devices: there it takes over touch scrolling, and
+        // iOS then stops telling a tap from a swipe, so cards get opened by
+        // swipes (see PortfolioGrid). Native touch scrolling already handles it.
+        normalizeScroll:
+          ScrollTrigger.isTouch !== 1 && {
+            debounce: true,
+            content: false,
+            allowNestedScroll: true,
+          },
       });
     }
   }, []); // Empty dependency array ensures it NEVER tears down on navigation

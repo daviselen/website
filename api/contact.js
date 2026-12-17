@@ -3,6 +3,7 @@ import { Resend } from 'resend';
 import { captureServerConversion, captureServerException } from "./posthog.js";
 import { renderContactEmail } from "./contactEmail.js";
 import { isKnownTopic, recipientFor } from "./contactRoutes.js";
+import { CONTACT_EMAIL } from "../src/data/site.js";
 
 // Built per request, not at load: `new Resend(undefined)` throws, and at module
 // scope that crashes the function before the handler's try/catch can report it.
@@ -87,10 +88,13 @@ async function handleContact(req, res) {
 
   const knownTopic = isKnownTopic(topic) ? topic : null;
 
-  // 1. Send Email Notification
+  // 1. Send Email Notification. The shared inbox sees every message: CC'd
+  // when a topic routes elsewhere, and the recipient already otherwise.
+  const to = recipientFor(knownTopic);
   const { error } = await resend.emails.send({
     from: 'Davis Elen <website@mail.daviselen.com>',
-    to: recipientFor(knownTopic),
+    to,
+    cc: to === CONTACT_EMAIL ? undefined : CONTACT_EMAIL,
     subject: `New Inquiry${knownTopic ? ` (${knownTopic})` : ''} from ${safeName}`,
     replyTo: email,
     html: renderContactEmail({ name: safeName, email, topic: knownTopic, message }),

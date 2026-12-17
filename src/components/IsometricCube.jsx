@@ -74,8 +74,9 @@ const FACES = [
   },
 ];
 
-// `progress` is loading progress, 0 to 1.
-export default function IsometricCube({ progress = 0 }) {
+// `progress` is loading progress, 0 to 1. `fadeS` is how long a face takes to
+// light, so the build keeps pace with the load (see SitePreloader).
+export default function IsometricCube({ progress = 0, fadeS = FADE_S }) {
   const [entered, setEntered] = useState(false);
 
   // A frame later, so the browser has painted the start state to transition from.
@@ -109,7 +110,7 @@ export default function IsometricCube({ progress = 0 }) {
           className="transition-opacity reduced-motion:transition-none"
           style={{
             opacity: progress >= (i + 1) / (FACES.length + 1) ? FACE_OPACITY : 0,
-            transitionDuration: `${FADE_S}s`,
+            transitionDuration: `${fadeS}s`,
             transitionTimingFunction: EASE_REVEAL_CSS,
           }}
         />
