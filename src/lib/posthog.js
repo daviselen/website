@@ -111,6 +111,7 @@ async function loadPostHog() {
   ]);
   sdk.init(posthogKey, {
     api_host: posthogHost,
+    ui_host: "https://us.posthog.com",
     persistence: persist ? "localStorage+cookie" : "memory",
     defaults: "2026-05-30",
     capture_exceptions: {
