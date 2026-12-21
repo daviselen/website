@@ -227,8 +227,11 @@ export default function MastheadVideo({
       }, EMBED_STALL_MS);
     };
     watchStall();
-    import("@vimeo/player").then(({ default: Player }) => {
-      if (cancelled) return;
+    import("@vimeo/player").then((mod) => {
+      // Undefined when chunkRecovery swallows a failed chunk load to reload the
+      // page; the stall timer below covers this embed if the reload is refused.
+      if (cancelled || !mod) return;
+      const Player = mod.default;
       player = new Player(videoRef.current);
       playerRef.current = player;
       player.on("loaded", () => {
@@ -279,7 +282,7 @@ export default function MastheadVideo({
         }
       });
       observer.observe(wrapRef.current);
-    });
+    }).catch(() => {});
 
     // Not player.destroy(): it unconditionally removes the iframe from the
     // DOM with a raw removeChild, iframe-owning-container case or not. This
@@ -308,7 +311,7 @@ export default function MastheadVideo({
     // audio can start, so flipping this from the button handler (rather
     // than on mount, or in response to some later async event) is load-
     // bearing, not just tidy.
-    playerRef.current?.setMuted(next);
+    playerRef.current?.setMuted(next).catch(() => {});
     setMuted(next);
   };
 
