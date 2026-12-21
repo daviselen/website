@@ -105,11 +105,16 @@ function MenuIcon({ open }) {
 // links and the "Let's Chat" button are dropped, leaving just the logo. The
 // intro/hide animations are untouched — they select `[data-nav-item]`, so
 // they simply have fewer items to stagger.
-export default function NavBar({ logoOnly = false }) {
+//
+// `pathname` is the page currently on screen, which trails the router's
+// location: it changes only once the page transition has swapped the new route
+// in behind its curtain.
+export default function NavBar({ logoOnly = false, pathname }) {
   const headerRef = useRef(null)
   const dialogRef = useRef(null)
   const togglerRef = useRef(null)
   const closeTimerRef = useRef(null)
+  const leaveTimerRef = useRef(null)
 
   // `shown` is the drawer's visual state and drives aria-expanded. The
   // dialog's own `open` outlives it by one transition, because close() takes
@@ -172,8 +177,10 @@ export default function NavBar({ logoOnly = false }) {
       if (!dialog.open) return
       dialog.close()
       unlockScroll()
-      gsap.killTweensOf(dialog.querySelectorAll("nav a"))
+      clearTimeout(leaveTimerRef.current)
+      gsap.killTweensOf([...dialog.querySelectorAll("nav a"), ...dialog.children])
       gsap.set(dialog.querySelectorAll("nav a"), { clearProps: "clipPath" })
+      gsap.set([...dialog.children], { clearProps: "opacity" })
       // Native close() restores focus too; this covers browsers that don't.
       if (togglerRef.current?.offsetParent) togglerRef.current.focus({ preventScroll: true })
     }
@@ -185,6 +192,32 @@ export default function NavBar({ logoOnly = false }) {
       closeTimerRef.current = setTimeout(finish, MENU_MS)
     }
   }
+
+  // A menu link was clicked. The menu is in the top layer, so the page
+  // transition's curtain can't cover it: instead its contents fade out into its
+  // own opaque background, which stands in for the curtain while the old page
+  // is covered and the new one swapped in. The `pathname` effect below then
+  // fades the background away over the new page, so the old page is never seen.
+  // A link to the page already showing has no transition to wait for.
+  const leaveMenu = (to) => {
+    const dialog = dialogRef.current
+    if (!dialog?.open) return
+    if (to === window.location.pathname) return closeMenu()
+    if (!prefersReducedMotion()) {
+      gsap.to([...dialog.children], { opacity: 0, duration: MENU_MS / 1000, ease: "power2.inOut" })
+    }
+    // shortcut: if the navigation never lands (failed chunk), close anyway
+    // after this long; tune if page transitions get slower than this.
+    leaveTimerRef.current = setTimeout(() => closeMenu(), 4000)
+  }
+
+  const shownPathname = useRef(pathname)
+  useEffect(() => {
+    if (shownPathname.current === pathname) return
+    shownPathname.current = pathname
+    closeMenu()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname])
 
   // Crossing the expand breakpoint with the drawer open: the dialog stops
   // being an overlay, so drop it at once rather than leave a modal behind.
@@ -328,7 +361,7 @@ export default function NavBar({ logoOnly = false }) {
           <div className="flex items-center justify-between px-300 py-300 md:hidden">
             {/* h-12: the header's logo slot is 48px tall even where the mark
                 itself is 56px (it overhangs), which sets the row height. */}
-            <Link to="/" onClick={() => closeMenu()} className="flex h-12 items-start">
+            <Link to="/" onClick={() => leaveMenu("/")} className="flex h-12 items-start">
               <DeLogo className="size-12 sm:size-14 md:size-16" />
             </Link>
             {/* Screen readers only: the dialog's accessible name. */}
@@ -346,13 +379,13 @@ export default function NavBar({ logoOnly = false }) {
           </div>
           <div className="px-300 pb-300 md:p-0">
             <nav aria-label="Main" className="flex flex-col md:flex-row md:items-center md:justify-center md:gap-6">
-              <Link to="/about" data-nav-item="" onClick={() => closeMenu()} className={`${menuLink} ${pillLink} md:px-6 md:py-2`}>
+              <Link to="/about" data-nav-item="" onClick={() => leaveMenu("/about")} className={`${menuLink} ${pillLink} md:px-6 md:py-2`}>
                 <span className="relative">About</span>
               </Link>
-              <Link to="/careers" data-nav-item="" onClick={() => closeMenu()} className={`${menuLink} ${pillLink} md:px-[25.5px] md:py-[9.5px]`}>
+              <Link to="/careers" data-nav-item="" onClick={() => leaveMenu("/careers")} className={`${menuLink} ${pillLink} md:px-[25.5px] md:py-[9.5px]`}>
                 <span className="relative">Careers</span>
               </Link>
-              <Link to="/contact" data-nav-item="" onClick={() => closeMenu()} className={`${menuLink} ${pillLink} md:px-[25.5px] md:py-[9.5px]`}>
+              <Link to="/contact" data-nav-item="" onClick={() => leaveMenu("/contact")} className={`${menuLink} ${pillLink} md:px-[25.5px] md:py-[9.5px]`}>
                 <span className="relative">Contact</span>
               </Link>
             </nav>

@@ -221,7 +221,7 @@ export default function PageTransition() {
       <title>Davis Elen</title>
       <OverlayProvider>
         <div className="font-narrow font-light text-neutral-0 light:text-neutral-1000">
-          <NavBarAlt logoOnly={bareChrome} />
+          <NavBarAlt logoOnly={bareChrome} pathname={displayedPathname} />
         </div>
         <div id="smooth-wrapper" role="main">
           <div id="smooth-content">
