@@ -44,7 +44,7 @@ export const work = [
   },
   {
     title: "Keys To Tech",
-    client: "DICE",
+    client: "Dice",
     src: "/images/portfolio-keys-to-tech-dice.jpg",
     to: "/work/dice-branding",
   },
