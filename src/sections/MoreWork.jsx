@@ -55,6 +55,7 @@ export default function MoreWork({ current }) {
                 size="med"
                 aspect="image-card"
                 maskReveal
+                tightCopy
                 maskDelay={i * LINE_DELAY}
               />
             </li>

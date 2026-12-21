@@ -42,7 +42,7 @@ const ORGANIZATION_NODE = {
 
 const PAGES = {
   "/": {
-    title: "Davis Elen Advertising | Independent Ad Agency, Los Angeles",
+    title: "Davis Elen Advertising Los Angeles",
     description:
       "Davis Elen is an independent advertising agency, in business since 1948. Creative and media working as one for Toyota, McDonald’s and Best Buy.",
     source: "/images/masthead.jpg",

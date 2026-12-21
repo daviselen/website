@@ -105,6 +105,9 @@ function Card({
   // not a tween delay, which ScrollTrigger would ignore).
   maskReveal = false,
   maskDelay = 0,
+  // Phones only: 8px (Scale/100) from heading to body instead of 20px, the
+  // title-to-client gap of the home Work cards. md+ is unchanged.
+  tightCopy = false,
   slug,
   to,
   onClick,
@@ -194,7 +197,7 @@ function Card({
           {...(imageItemProp ? { itemProp: imageItemProp } : {})}
         />
       </div>
-      <div className={`flex flex-col  ${cfg.gapInner}`}>
+      <div className={`flex flex-col ${tightCopy ? cfg.gapInner.replace("gap-5", "gap-100") : cfg.gapInner}`}>
         <h3
           className="font-stat text-fluid-lg uppercase md:text-display-card lg:text-display-h6"
           {...(headingItemProp ? { itemProp: headingItemProp } : {})}
