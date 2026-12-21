@@ -328,7 +328,7 @@ export default function NavBar({ logoOnly = false }) {
           <div className="flex items-center justify-between px-300 py-300 md:hidden">
             {/* h-12: the header's logo slot is 48px tall even where the mark
                 itself is 56px (it overhangs), which sets the row height. */}
-            <Link to="/" onClick={() => closeMenu({ instant: true })} className="flex h-12 items-start">
+            <Link to="/" onClick={() => closeMenu()} className="flex h-12 items-start">
               <DeLogo className="size-12 sm:size-14 md:size-16" />
             </Link>
             {/* Screen readers only: the dialog's accessible name. */}
@@ -346,13 +346,13 @@ export default function NavBar({ logoOnly = false }) {
           </div>
           <div className="px-300 pb-300 md:p-0">
             <nav aria-label="Main" className="flex flex-col md:flex-row md:items-center md:justify-center md:gap-6">
-              <Link to="/about" data-nav-item="" onClick={() => closeMenu({ instant: true })} className={`${menuLink} ${pillLink} md:px-6 md:py-2`}>
+              <Link to="/about" data-nav-item="" onClick={() => closeMenu()} className={`${menuLink} ${pillLink} md:px-6 md:py-2`}>
                 <span className="relative">About</span>
               </Link>
-              <Link to="/careers" data-nav-item="" onClick={() => closeMenu({ instant: true })} className={`${menuLink} ${pillLink} md:px-[25.5px] md:py-[9.5px]`}>
+              <Link to="/careers" data-nav-item="" onClick={() => closeMenu()} className={`${menuLink} ${pillLink} md:px-[25.5px] md:py-[9.5px]`}>
                 <span className="relative">Careers</span>
               </Link>
-              <Link to="/contact" data-nav-item="" onClick={() => closeMenu({ instant: true })} className={`${menuLink} ${pillLink} md:px-[25.5px] md:py-[9.5px]`}>
+              <Link to="/contact" data-nav-item="" onClick={() => closeMenu()} className={`${menuLink} ${pillLink} md:px-[25.5px] md:py-[9.5px]`}>
                 <span className="relative">Contact</span>
               </Link>
             </nav>
