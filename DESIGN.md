@@ -180,6 +180,10 @@ Two families, never mixed within one text role:
   after where it's used rather than a variable.
 - **`link-social`:** the one deliberately tiny, tight-leading text style
   (footer social links) — 18px/18px, not the default body line-height.
+- **`leading-heading` (0.72):** not a Figma variable. The display-* ratio
+  (144/104) as a unitless line-height, for headings that wrap inside one
+  element (news article titles). Hand-broken headings get this look from
+  per-line `text-box-trim`; a wrapped block doesn't, so it needs the value.
 
 ## Layout
 

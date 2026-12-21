@@ -34,7 +34,7 @@ function NewsArticleArchive({ article }) {
               {pubDate.toLocaleDateString("en-US", { dateStyle: "long" })}
             </time>
           )}
-          <h1 className="font-display text-fluid-2xl uppercase leading-none md:text-8xl xl:text-display-h3">{title}</h1>
+          <h1 className="font-display text-fluid-2xl uppercase leading-heading md:text-8xl md:leading-heading xl:text-display-h3">{title}</h1>
         </div>
       </header>
 

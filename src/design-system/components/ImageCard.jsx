@@ -193,7 +193,7 @@ function ProjectCard({ title, client, src, videoSrc, startColumn2, decorative = 
               <HorizontalReveal
                 as="h3"
                 itemProp={decorative ? undefined : "about"}
-                className="font-display text-pre-title uppercase leading-none md:text-6xl lg:text-display-card"
+                className="font-stat text-fluid-lg uppercase leading-none md:font-display md:text-6xl lg:text-display-card"
                 text={client}
                 // Same reasoning as TextReveal above.
                 playOnMount
