@@ -273,6 +273,11 @@ export default {
       // down below that for mobile — the responsive step-down is a
       // reasonable adaptation, not something in the source (which is
       // desktop-only).
+      // Not a Figma token. The display-* line-height ratio (144/104 ≈ 0.72) for
+      // wrapped headings that can't use the per-line text-box-trim.
+      lineHeight: {
+        heading: "0.72",
+      },
       fontSize: {
         "display-h1": ["304px", { lineHeight: "208px" }], // Font/Headings/H1 — Masthead
         "display-h2": ["184px", { lineHeight: "128px" }], // Font/Headings/H2 — Masthead alt
