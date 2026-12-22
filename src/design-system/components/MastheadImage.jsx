@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { useMediaReveal } from "../animation";
 import HeadingReveal from "./HeadingReveal";
 
+// aspectClassName sizes the image box before the image arrives, so the page
+// below doesn't jump when it does. Pass a different `aspect-*` token for a
+// masthead whose shape isn't the default.
 export default function MastheadImage({
   src,
   alt = "",
-  className = "",
+  aspectClassName = "aspect-masthead",
   title = "",
 }) {
   const [loaded, setLoaded] = useState(false);
@@ -56,12 +59,16 @@ export default function MastheadImage({
     <div className="overflow-hidden rounded-md px-300 pb-500 md:pb-700 lg:pb-800 xl:pb-1000 lg:px-8">
       <div
         ref={wrapRef}
-        className={`relative overflow-hidden ${className}`}
+        className="relative overflow-hidden"
         style={{
           visibility: loaded ? "visible" : "hidden",
         }}
       >
-        <div ref={maskRef} style={{ clipPath: "inset(0% 0% 100% 0%)" }}>
+        <div
+          ref={maskRef}
+          className={aspectClassName}
+          style={{ clipPath: "inset(0% 0% 100% 0%)" }}
+        >
           {/* The radius lives on the <img>, not the outer wrapper: callers put
               page padding (px-8 pb-1000) on that wrapper, so a radius there
               would round the padding box and leave the image square. rounded.md

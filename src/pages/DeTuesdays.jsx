@@ -82,6 +82,7 @@ export default function DeTuesdays() {
         <MastheadImage
           src="/images/de-tuesdays/masthead.jpg"
           alt="DE Tuesdays: yummy eats, socializing, fun events, lunch and learn. Live in office, 865 S. Figueroa St, 12th floor, Los Angeles."
+          aspectClassName="aspect-masthead-de-tuesdays"
         />
         <div className="grid grid-cols-1 gap-600 px-300 lg:grid-cols-12 lg:gap-800 lg:gap-x-8 lg:px-8">
           <HeadingReveal

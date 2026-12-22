@@ -177,9 +177,16 @@ export default {
         // sizes the frame by height (0.4229 of the width); phones use this
         // ratio so the clip isn't cropped to a portrait box.
         "home-masthead": "1920 / 812",
-        // Not a Figma token: the News story hero frame (1792 x 720), so the
-        // hero reserves its height before the image arrives.
-        "news-hero": "1792 / 720",
+        // Not a Figma token: the default MastheadImage frame (1792 x 720, the
+        // shape of About, Careers, Social Media, Lakers & Toyota and the news
+        // heroes), so the image reserves its height before it arrives.
+        masthead: "1792 / 720",
+        // Not a Figma token: the Public Relations masthead (1792 x 900).
+        "masthead-public-relations": "1792 / 900",
+        // Not a Figma token: the Body Glove masthead (2400 x 1072).
+        "masthead-body-glove": "2400 / 1072",
+        // Not a Figma token: the DE Tuesdays masthead (1920 x 630).
+        "masthead-de-tuesdays": "1920 / 630",
         "image-card": "8 / 9",
         // Not a Figma token: DE Tuesdays posters are tabloid (11 x 17) prints.
         poster: "11 / 17",

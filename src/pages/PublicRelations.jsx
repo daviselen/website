@@ -66,6 +66,7 @@ export default function PublicRelations() {
         <MastheadImage
           src="/images/public-relations-masthead.jpg"
           alt="Consumer PR & Brand Management"
+          aspectClassName="aspect-masthead-public-relations"
           title={`Consumer\nPR & Brand\nManagement`}
         />
         <div className="px-300 lg:px-8">
