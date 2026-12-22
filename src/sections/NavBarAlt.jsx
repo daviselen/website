@@ -10,6 +10,7 @@ import {
 } from "../design-system/animation.js";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import DeLogo from "../design-system/components/DeLogo.jsx";
 import DeLogoMorph from "../design-system/components/DeLogoMorph.jsx";
 
 // Rebuilt from get_design_context's real reference code for the "Nav"
@@ -38,21 +39,21 @@ const HEADER_HEIGHT = 144
 const pillLink = "md:relative md:m-0 md:inline-flex md:h-600 md:cursor-pointer md:items-center md:justify-center md:overflow-hidden md:whitespace-nowrap md:rounded-full md:font-narrow md:text-base md:font-light md:leading-8 md:text-neutral-0 md:light:text-neutral-1000 md:light:hover:text-neutral-0 md:will-change-transform md:before:absolute md:before:-inset-1 md:before:block md:before:translate-y-full md:before:bg-surface-primary-default md:before:transition-all md:before:duration-500 md:before:ease-in-out md:hover:before:translate-y-0"
 
 // The drawer's stacked list (below md).
-const menuLink = "max-md:block max-md:py-200 max-md:font-display max-md:text-fluid-lg max-md:uppercase max-md:text-neutral-0 max-md:light:text-neutral-1000 max-md:hover:text-primary-300 max-md:light:hover:text-primary-800"
+// -mx/px pair: the text stays on the 24px gutter while the focus ring gets 8px of room either side.
+const menuLink = "max-md:-mx-100 max-md:block max-md:w-fit max-md:px-100 max-md:py-200 max-md:font-display max-md:text-fluid-lg max-md:uppercase max-md:text-neutral-0 max-md:light:text-neutral-1000 max-md:hover:text-primary-300 max-md:light:hover:text-primary-800"
 
 // Single-element responsive nav, modelled on Bootstrap v6's navbar + drawer
-// (twbs/bootstrap main, 6.0.0-alpha.1): one native <dialog> that is a modal
-// drawer below the expand breakpoint and is reset to an inline flex row at it.
-// What that buys, from the platform instead of from us: top layer, a focus
-// trap, an inert page behind it, Esc, and focus handed back to the toggler.
-// What we add, as Bootstrap's Drawer does: backdrop click to dismiss, an exit
-// transition before close(), a scroll lock, and closing when the viewport
-// crosses the breakpoint with the drawer open.
+// (twbs/bootstrap main, 6.0.0-alpha.1): one native <dialog> that is a
+// full-screen modal menu below the expand breakpoint and is reset to an inline
+// flex row at it. What that buys, from the platform instead of from us: top
+// layer, a focus trap, an inert page behind it, Esc, and focus handed back to
+// the toggler. What we add: a fade before close(), a scroll lock, and closing
+// when the viewport crosses the breakpoint with the menu open.
 //
 // shortcut: Bootstrap expands on the navbar's own width (container queries);
 // this uses the viewport `md` breakpoint because the navbar is full-width.
 const MENU_ID = "site-menu"
-const MENU_MS = 300 // must match the drawer's duration-300 below
+const MENU_MS = 300 // must match the menu's duration-300 below
 const EXPAND_QUERY = "(min-width: 768px)"
 
 const HIDE_DURATION = 0.3
@@ -67,16 +68,53 @@ const HIDE_THRESHOLD = 150 // px scrolled before hiding is allowed
 // global motion tokens; only the distance is local.
 const DROP_OFFSET = -HEADER_HEIGHT
 
+// Figma: three 28x2 bars, 7px apart, rounded ends. Open: the outer bars slide
+// to the middle and cross into an X while the middle bar thins away. Used by
+// both the header's toggler and the menu's own copy of it, so the two stay in
+// step through the fade.
+function MenuIcon({ open }) {
+  const bar = (y, transform) => (
+    <line
+      x1="1"
+      x2="27"
+      y1={y}
+      y2={y}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      style={{
+        transformBox: "fill-box",
+        transformOrigin: "center",
+        transform: open ? transform : "none",
+        opacity: transform === "scaleX(0)" && open ? 0 : 1,
+        transition: prefersReducedMotion() ? "none" : `transform ${MENU_MS}ms ease-in-out, opacity ${MENU_MS}ms ease-in-out`,
+      }}
+    />
+  )
+  return (
+    <svg width="28" height="20" viewBox="0 0 28 20" fill="none" aria-hidden="true">
+      {bar(1, "translateY(9px) rotate(45deg)")}
+      {bar(10, "scaleX(0)")}
+      {bar(19, "translateY(-9px) rotate(-45deg)")}
+    </svg>
+  )
+}
+
 // `logoOnly` renders the bare variant used by full-bleed pages (e.g. the
 // retail map), which own the whole viewport and get no footer either: the
 // links and the "Let's Chat" button are dropped, leaving just the logo. The
 // intro/hide animations are untouched — they select `[data-nav-item]`, so
 // they simply have fewer items to stagger.
-export default function NavBar({ logoOnly = false }) {
+//
+// `pathname` is the page currently on screen, which trails the router's
+// location: it changes only once the page transition has swapped the new route
+// in behind its curtain.
+export default function NavBar({ logoOnly = false, pathname }) {
   const headerRef = useRef(null)
   const dialogRef = useRef(null)
   const togglerRef = useRef(null)
   const closeTimerRef = useRef(null)
+  const leaveTimerRef = useRef(null)
 
   // `shown` is the drawer's visual state and drives aria-expanded. The
   // dialog's own `open` outlives it by one transition, because close() takes
@@ -95,7 +133,7 @@ export default function NavBar({ logoOnly = false }) {
     ScrollSmoother.get()?.paused(false)
   }
 
-  // Only `transform` transitions, never `visibility`: the dialog stays [open]
+  // Only `opacity` transitions, never `visibility`: the dialog stays [open]
   // for the whole exit, so `open:visible` already covers it, and a visibility
   // transition would leave the content hidden at the instant showModal()
   // looks for something to focus.
@@ -103,12 +141,30 @@ export default function NavBar({ logoOnly = false }) {
     const dialog = dialogRef.current
     if (!dialog || dialog.open) return
     dialog.showModal()
-    // Flush the closed-state styles (drawer off-screen, backdrop clear)
+    // Flush the closed-state styles (menu transparent)
     // before flipping to the open ones, or the transition has nothing to
     // start from.
     void dialog.offsetWidth
     lockScroll()
     setShown(true)
+    revealLinks()
+  }
+
+  // The footer links' reveal: a top-down clip wipe, staggered. Not under
+  // reduced motion, where the links just appear with the fade.
+  const revealLinks = () => {
+    if (prefersReducedMotion()) return
+    gsap.fromTo(
+      dialogRef.current.querySelectorAll("nav a"),
+      { clipPath: "inset(0 0 100% 0)" },
+      {
+        clipPath: "inset(0 0 0% 0)",
+        duration: REVEAL_DURATION,
+        ease: EASE_REVEAL,
+        stagger: LINE_DELAY,
+        clearProps: "clipPath",
+      }
+    )
   }
 
   const closeMenu = ({ instant = false } = {}) => {
@@ -121,6 +177,10 @@ export default function NavBar({ logoOnly = false }) {
       if (!dialog.open) return
       dialog.close()
       unlockScroll()
+      clearTimeout(leaveTimerRef.current)
+      gsap.killTweensOf([...dialog.querySelectorAll("nav a"), ...dialog.children])
+      gsap.set(dialog.querySelectorAll("nav a"), { clearProps: "clipPath" })
+      gsap.set([...dialog.children], { clearProps: "opacity" })
       // Native close() restores focus too; this covers browsers that don't.
       if (togglerRef.current?.offsetParent) togglerRef.current.focus({ preventScroll: true })
     }
@@ -133,6 +193,32 @@ export default function NavBar({ logoOnly = false }) {
     }
   }
 
+  // A menu link was clicked. The menu is in the top layer, so the page
+  // transition's curtain can't cover it: instead its contents fade out into its
+  // own opaque background, which stands in for the curtain while the old page
+  // is covered and the new one swapped in. The `pathname` effect below then
+  // fades the background away over the new page, so the old page is never seen.
+  // A link to the page already showing has no transition to wait for.
+  const leaveMenu = (to) => {
+    const dialog = dialogRef.current
+    if (!dialog?.open) return
+    if (to === window.location.pathname) return closeMenu()
+    if (!prefersReducedMotion()) {
+      gsap.to([...dialog.children], { opacity: 0, duration: MENU_MS / 1000, ease: "power2.inOut" })
+    }
+    // shortcut: if the navigation never lands (failed chunk), close anyway
+    // after this long; tune if page transitions get slower than this.
+    leaveTimerRef.current = setTimeout(() => closeMenu(), 4000)
+  }
+
+  const shownPathname = useRef(pathname)
+  useEffect(() => {
+    if (shownPathname.current === pathname) return
+    shownPathname.current = pathname
+    closeMenu()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname])
+
   // Crossing the expand breakpoint with the drawer open: the dialog stops
   // being an overlay, so drop it at once rather than leave a modal behind.
   // Also releases the scroll lock if the nav unmounts while open.
@@ -142,16 +228,8 @@ export default function NavBar({ logoOnly = false }) {
     const onChange = () => query.matches && closeMenu({ instant: true })
     query.addEventListener("change", onChange)
 
-    // Backdrop click: only the backdrop is the dialog element itself, since
-    // the content fills it. A listener, not onClick, because the lint rules
-    // rightly refuse a mouse-only handler on a JSX element — the keyboard
-    // equivalent (Esc) is the `cancel` handler above.
-    const onBackdropClick = (event) => event.target === dialog && closeMenu()
-    dialog?.addEventListener("click", onBackdropClick)
-
     return () => {
       query.removeEventListener("change", onChange)
-      dialog?.removeEventListener("click", onBackdropClick)
       clearTimeout(closeTimerRef.current)
       if (dialog?.open) {
         dialog.close()
@@ -256,10 +334,7 @@ export default function NavBar({ logoOnly = false }) {
           onClick={() => (shown ? closeMenu() : openMenu())}
           className="inline-flex size-12 items-center justify-center text-neutral-0 light:text-neutral-1000 md:hidden"
         >
-          {/* Figma: three 28x2 bars, 7px apart, rounded ends. */}
-          <svg width="28" height="20" viewBox="0 0 28 20" fill="none" aria-hidden="true">
-            <path d="M1 1H27M1 10H27M1 19H27" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          <MenuIcon open={shown} />
         </button>
       )}
       {/* The one element. Below md: a right drawer (modal <dialog>). At md+:
@@ -274,17 +349,23 @@ export default function NavBar({ logoOnly = false }) {
             event.preventDefault()
             closeMenu()
           }}
-          className={`max-md:invisible max-md:fixed max-md:inset-200 max-md:open:visible max-md:m-0 max-md:ms-auto max-md:flex max-md:size-auto max-md:max-w-sm max-md:flex-col max-md:overflow-hidden max-md:rounded-md max-md:bg-surface-alt max-md:text-neutral-0 max-md:light:bg-neutral-100 max-md:light:text-neutral-1000 max-md:transition-transform max-md:duration-300 max-md:ease-in-out max-md:reduced-motion:transition-none max-md:backdrop:transition-all max-md:backdrop:duration-300 md:static md:m-0 md:flex md:size-auto md:max-w-none md:items-center md:justify-center md:overflow-visible md:bg-transparent md:p-0 md:text-inherit ${
-            shown
-              ? "max-md:translate-x-0 max-md:backdrop:bg-surface-default/50 max-md:light:backdrop:bg-neutral-0/50 max-md:backdrop:backdrop-blur-sm"
-              : "max-md:translate-x-full max-md:backdrop:bg-transparent"
+          className={`max-md:invisible max-md:fixed max-md:inset-0 max-md:open:visible max-md:m-0 max-md:flex max-md:size-full max-md:max-h-none max-md:max-w-none max-md:flex-col max-md:overflow-hidden max-md:bg-surface-default max-md:text-neutral-0 max-md:light:bg-neutral-0 max-md:light:text-neutral-1000 max-md:transition-opacity max-md:duration-300 max-md:ease-in-out max-md:reduced-motion:transition-none md:static md:m-0 md:flex md:size-auto md:max-w-none md:items-center md:justify-center md:overflow-visible md:bg-transparent md:p-0 md:text-inherit ${
+            shown ? "max-md:opacity-100" : "max-md:opacity-0"
           }`}
         >
-          <div className="flex items-center justify-between py-100 ps-300 pe-100 md:hidden">
-            <h2
-              id={`${MENU_ID}-title`}
-              className="font-narrow text-small font-light uppercase text-neutral-400 light:text-neutral-600"
-            >
+          {/* The menu covers the header (the page behind a modal is inert), so
+              it carries its own copy of the logo and toggler, built with the
+              header's own padding and sizes so they sit exactly on top of the
+              originals. The fade then reads as the menu appearing around
+              them, and the toggler's bars turn into an X. */}
+          <div className="flex items-center justify-between px-300 py-300 md:hidden">
+            {/* h-12: the header's logo slot is 48px tall even where the mark
+                itself is 56px (it overhangs), which sets the row height. */}
+            <Link to="/" onClick={() => leaveMenu("/")} className="flex h-12 items-start">
+              <DeLogo className="size-12 sm:size-14 md:size-16" />
+            </Link>
+            {/* Screen readers only: the dialog's accessible name. */}
+            <h2 id={`${MENU_ID}-title`} className="sr-only">
               Menu
             </h2>
             <button
@@ -293,20 +374,18 @@ export default function NavBar({ logoOnly = false }) {
               onClick={() => closeMenu()}
               className="inline-flex size-12 items-center justify-center text-neutral-0 light:text-neutral-1000"
             >
-              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                <path d="M5 5L23 23M23 5L5 23" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
+              <MenuIcon open={shown} />
             </button>
           </div>
           <div className="px-300 pb-300 md:p-0">
             <nav aria-label="Main" className="flex flex-col md:flex-row md:items-center md:justify-center md:gap-6">
-              <Link to="/about" data-nav-item="" onClick={() => closeMenu({ instant: true })} className={`${menuLink} ${pillLink} md:px-6 md:py-2`}>
+              <Link to="/about" data-nav-item="" onClick={() => leaveMenu("/about")} className={`${menuLink} ${pillLink} md:px-6 md:py-2`}>
                 <span className="relative">About</span>
               </Link>
-              <Link to="/careers" data-nav-item="" onClick={() => closeMenu({ instant: true })} className={`${menuLink} ${pillLink} md:px-[25.5px] md:py-[9.5px]`}>
+              <Link to="/careers" data-nav-item="" onClick={() => leaveMenu("/careers")} className={`${menuLink} ${pillLink} md:px-[25.5px] md:py-[9.5px]`}>
                 <span className="relative">Careers</span>
               </Link>
-              <Link to="/contact" data-nav-item="" onClick={() => closeMenu({ instant: true })} className={`${menuLink} ${pillLink} md:px-[25.5px] md:py-[9.5px]`}>
+              <Link to="/contact" data-nav-item="" onClick={() => leaveMenu("/contact")} className={`${menuLink} ${pillLink} md:px-[25.5px] md:py-[9.5px]`}>
                 <span className="relative">Contact</span>
               </Link>
             </nav>

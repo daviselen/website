@@ -168,6 +168,19 @@ body {
   scrollbar-gutter: stable;
 }
 
+/* Default focus ring: the browser's own ring, recoloured from system blue to
+   brand green — the same pair the hover states use (Primary/300 on dark,
+   Primary/800 on light). Only the colour is set, so each browser keeps its own
+   ring style and the elements that already pick a ring with a focus-visible:
+   utility (which has higher specificity) are untouched. */
+:focus-visible {
+  outline-color: theme("colors.primary.300");
+}
+
+html[data-theme="light"] :focus-visible {
+  outline-color: theme("colors.primary.800");
+}
+
 /* Register --shine-angle custom property for smooth animation of the
    Contact form field focus border. The conic-gradient background-image
    in tailwind.config.js uses this to rotate the three brand accent

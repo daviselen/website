@@ -96,7 +96,6 @@ export default function NewsStory({ article }) {
         <MastheadImage
           src={heroImageUrl}
           alt={heroAlt}
-          className="aspect-news-hero"
         />
       )}
 

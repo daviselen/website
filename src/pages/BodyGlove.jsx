@@ -44,6 +44,7 @@ export default function BodyGlove() {
         <MastheadImage
           src="/images/work-bgc-masthead.jpg"
           alt="A humpback whale rolling beside a Body Glove Cruises boat, half above and half below the waterline"
+          aspectClassName="aspect-masthead-body-glove"
         />
         <div className="grid grid-cols-1 gap-600 px-300 lg:grid-cols-12 lg:gap-800 lg:gap-x-8 lg:px-8 lg:pt-1000">
           <div className="flex flex-col gap-300 lg:col-span-6 lg:gap-600 2xl:gap-1000">
